@@ -28,32 +28,32 @@
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <video src="https://github.com/user-attachments/assets/370974ca-a769-47c0-b187-492094011cfe" controls width="100%"></video>
-      <sub><strong>Garden &middot; Dimensional Portal</strong></sub>
+      <img src="assets/demo_garden.webp" width="100%" alt="Garden - Dimensional Portal" />
+      <br><sub><strong>Garden &middot; Dimensional Portal</strong> (Original vs. 3DE-Agent)</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <video src="https://github.com/user-attachments/assets/45a2c453-aee4-43f7-82d1-fcdcd793d867" controls width="100%"></video>
-      <sub><strong>Kitchen &middot; Voxel Rift</strong></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <video src="https://github.com/user-attachments/assets/4b744f8b-25e6-494b-a212-10f2a31bc539" controls width="100%"></video>
-      <sub><strong>Horns &middot; Obsidian Lava &amp; Lightning</strong></sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <video src="https://github.com/user-attachments/assets/e1549a87-6dfb-4ae5-959f-4ddcea7a7591" controls width="100%"></video>
-      <sub><strong>Bicycle &middot; Storm &amp; Lightning</strong></sub>
+      <img src="assets/demo_kitchen.webp" width="100%" alt="Kitchen - Voxel Rift" />
+      <br><sub><strong>Kitchen &middot; Voxel Rift</strong> (Original vs. 3DE-Agent)</sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
-      <video src="https://github.com/user-attachments/assets/3588a28b-e2d1-415c-8aa0-4611bd382f59" controls width="100%"></video>
-      <sub><strong>Bear &middot; Shattering Petals</strong></sub>
+      <img src="assets/demo_bicycle.webp" width="100%" alt="Bicycle - Storm & Lightning" />
+      <br><sub><strong>Bicycle &middot; Storm &amp; Lightning</strong> (Original vs. 3DE-Agent)</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <video src="https://github.com/user-attachments/assets/7a1eae17-5a94-49d1-b866-ab30132783ee" controls width="100%"></video>
-      <sub><strong>Waymo AD &middot; Night Relighting</strong></sub>
+      <img src="assets/demo_bear.webp" width="100%" alt="Bear - Shattering Petals" />
+      <br><sub><strong>Bear &middot; Shattering Petals</strong> (Original vs. 3DE-Agent)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/demo_horns.webp" width="100%" alt="Horns - Obsidian Lava & Lightning" />
+      <br><sub><strong>Horns &middot; Obsidian Lava &amp; Lightning</strong> (Original vs. 3DE-Agent)</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/demo_waymo.webp" width="100%" alt="Waymo AD - Night Relighting" />
+      <br><sub><strong>Waymo AD &middot; Night Relighting</strong> (Original vs. 3DE-Agent)</sub>
     </td>
   </tr>
 </table>
