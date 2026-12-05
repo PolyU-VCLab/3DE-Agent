@@ -1,28 +1,3 @@
-
-
-https://github.com/user-attachments/assets/7a1eae17-5a94-49d1-b866-ab30132783ee
-
-
-
-https://github.com/user-attachments/assets/3588a28b-e2d1-415c-8aa0-4611bd382f59
-
-
-
-https://github.com/user-attachments/assets/e1549a87-6dfb-4ae5-959f-4ddcea7a7591
-
-
-
-https://github.com/user-attachments/assets/45a2c453-aee4-43f7-82d1-fcdcd793d867
-
-
-
-https://github.com/user-attachments/assets/4b744f8b-25e6-494b-a212-10f2a31bc539
-
-
-
-https://github.com/user-attachments/assets/370974ca-a769-47c0-b187-492094011cfe
-
-
 <div align="center">
 
 <h2>3DE-Agent: Toward Universal Instruction-Driven Agentic 3D Editing</h2>
@@ -53,31 +28,31 @@ https://github.com/user-attachments/assets/370974ca-a769-47c0-b187-492094011cfe
 <table>
   <tr>
     <td align="center" width="50%">
-      <video src="https://github.com/user-attachments/assets/4de214bf-0537-43b2-b29c-608c092f26a0" controls width="100%"></video>
+      <video src="https://github.com/user-attachments/assets/7a1eae17-5a94-49d1-b866-ab30132783ee" controls width="100%"></video>
       <br><sub><strong>Garden &middot; Dimensional Portal</strong> (Original vs. 3DE-Agent)</sub>
     </td>
     <td align="center" width="50%">
-      <video src="https://github.com/user-attachments/assets/0c408f16-1bf2-4f6c-8687-fb228379247d" controls width="100%"></video>
+      <video src="https://github.com/user-attachments/assets/3588a28b-e2d1-415c-8aa0-4611bd382f59" controls width="100%"></video>
       <br><sub><strong>Horns &middot; Obsidian Lava &amp; Lightning</strong> (Original vs. 3DE-Agent)</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <video src="https://github.com/user-attachments/assets/d64d52c8-105e-4f47-8e48-e42b285afdd4" controls width="100%"></video>
+      <video src="https://github.com/user-attachments/assets/e1549a87-6dfb-4ae5-959f-4ddcea7a7591" controls width="100%"></video>
       <br><sub><strong>Kitchen &middot; Voxel Dimensional Rift</strong> (Original vs. 3DE-Agent)</sub>
     </td>
     <td align="center" width="50%">
-      <video src="https://github.com/user-attachments/assets/e62fbbd5-5361-42e4-b1de-5ad65f50461a" controls width="100%"></video>
+      <video src="https://github.com/user-attachments/assets/45a2c453-aee4-43f7-82d1-fcdcd793d867" controls width="100%"></video>
       <br><sub><strong>Bicycle &middot; Storm &amp; Lightning</strong> (Original vs. 3DE-Agent)</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <video src="https://github.com/user-attachments/assets/d21cb3dd-bfac-43f0-aad7-d5caf103c5c9" controls width="100%"></video>
+      <video src="https://github.com/user-attachments/assets/4b744f8b-25e6-494b-a212-10f2a31bc539" controls width="100%"></video>
       <br><sub><strong>Bear &middot; Shattering into Petals</strong> (Original vs. 3DE-Agent)</sub>
     </td>
     <td align="center" width="50%">
-      <video src="https://github.com/user-attachments/assets/0da90509-c657-4085-98a4-af8690b749b4" controls width="100%"></video>
+      <video src="https://github.com/user-attachments/assets/370974ca-a769-47c0-b187-492094011cfe" controls width="100%"></video>
       <br><sub><strong>Waymo AD &middot; Nighttime Relighting</strong> (Original vs. 3DE-Agent)</sub>
     </td>
   </tr>
