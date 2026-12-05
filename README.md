@@ -23,11 +23,40 @@
 
 <br>
 
-<a href="https://mt-cly.github.io/3DE-Agent_project_page/">
-  <img src="assets/showcase.webp" width="100%" alt="3DE-Agent 3D Visual Showcase" />
-</a>
-
 </div>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <video src="https://github.com/user-attachments/assets/4de214bf-0537-43b2-b29c-608c092f26a0" controls width="100%"></video>
+      <br><sub><strong>Garden &middot; Dimensional Portal</strong> (Original vs. 3DE-Agent)</sub>
+    </td>
+    <td align="center" width="50%">
+      <video src="https://github.com/user-attachments/assets/0c408f16-1bf2-4f6c-8687-fb228379247d" controls width="100%"></video>
+      <br><sub><strong>Horns &middot; Obsidian Lava &amp; Lightning</strong> (Original vs. 3DE-Agent)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <video src="https://github.com/user-attachments/assets/d64d52c8-105e-4f47-8e48-e42b285afdd4" controls width="100%"></video>
+      <br><sub><strong>Kitchen &middot; Voxel Dimensional Rift</strong> (Original vs. 3DE-Agent)</sub>
+    </td>
+    <td align="center" width="50%">
+      <video src="https://github.com/user-attachments/assets/e62fbbd5-5361-42e4-b1de-5ad65f50461a" controls width="100%"></video>
+      <br><sub><strong>Bicycle &middot; Storm &amp; Lightning</strong> (Original vs. 3DE-Agent)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <video src="https://github.com/user-attachments/assets/d21cb3dd-bfac-43f0-aad7-d5caf103c5c9" controls width="100%"></video>
+      <br><sub><strong>Bear &middot; Shattering into Petals</strong> (Original vs. 3DE-Agent)</sub>
+    </td>
+    <td align="center" width="50%">
+      <video src="https://github.com/user-attachments/assets/0da90509-c657-4085-98a4-af8690b749b4" controls width="100%"></video>
+      <br><sub><strong>Waymo AD &middot; Nighttime Relighting</strong> (Original vs. 3DE-Agent)</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
