@@ -1,0 +1,202 @@
+{
+  "name": "recolor_gaussian_object",
+  "version": "recolor_gaussian_object_edbb0aec7998",
+  "parent": null,
+  "description": "Analytic existing-object masked appearance editor. localize saves a source-SHA-bound reusable selection; transfer reuses it; edit combines both. Runtime multiview masks or a semantic prompt, C2W registered cameras and disjoint train/validation views are required. Optional support masks infer a plane from actual compact Gaussian anchors. Uses covariance silhouette footprints, occlusion-tolerant evidence, robust spatial luminance smoothing, bounded high-frequency/directional residuals and nonlinear SH refitting (degree 0–3). Returns selection diagnostics, before/after/held-out renders, paired object crops, luminance/contrast/spill metrics and exact preservation checks. Dark default base brightness 0.13 was tested for readability rather than uniform darkening. Separation is heuristic; dark cavities and contact fringes may remain. Plane assumes a dominant image-up support; absent masks mean no plane protection. Accepts a hash-bound locate_gaussian_object selection directly; defaults to transfer when selection is provided. Independent prompt-based mask segmentation calls run concurrently on the configured SAM GPU pool. The harness selects the CPU interpreter; do not provide a Python path.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "train_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2
+      },
+      "validation_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "localize",
+          "transfer",
+          "edit"
+        ],
+        "description": "Defaults to transfer when a selection is supplied, otherwise edit."
+      },
+      "selection": {
+        "type": "string",
+        "description": "Source-hash-bound selection.npz from this tool."
+      },
+      "masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Object masks keyed by view. Held-out masks are diagnostic only."
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "support_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "support_prompt": {
+        "type": "string"
+      },
+      "instance_index": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "reference_renders": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "rgb": {
+              "type": "string"
+            },
+            "depth": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rgb",
+            "depth"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Optional actual renders of this source model; native depth is camera-z. Omit to render automatically."
+      },
+      "target_rgb": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "brightness": {
+        "type": "number",
+        "minimum": 0.015,
+        "maximum": 0.9,
+        "description": "Target base luminance; defaults to max(0.13, target RGB luminance)."
+      },
+      "illumination_retention": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0.9
+      },
+      "detail_retention": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.4
+      },
+      "directional_retention": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.45
+      },
+      "detail_bound": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 1,
+        "default": 0.35
+      },
+      "directional_bound": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 1,
+        "default": 0.25
+      },
+      "max_luminance": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 1.5,
+        "description": "Sampled output channel ceiling; default max(0.4, brightness*1.8)."
+      },
+      "illumination_grid": {
+        "type": "integer",
+        "minimum": 6,
+        "maximum": 40,
+        "default": 18
+      },
+      "mask_tolerance": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 2
+      },
+      "min_views": {
+        "type": "integer",
+        "minimum": 2,
+        "default": 2
+      },
+      "max_contradictions": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 1
+      },
+      "depth_tolerance_fraction": {
+        "type": "number",
+        "minimum": 0.005,
+        "maximum": 0.25,
+        "default": 0.04
+      },
+      "support_clearance_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.05,
+        "default": 0.003
+      },
+      "support_plane_tolerance_fraction": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.05,
+        "default": 0.005
+      },
+      "compact_scale_fraction": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.05,
+        "default": 0.009
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 729
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "train_views",
+      "validation_views"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "da38eadfa43f8f7ba5401c674064afc8ee37b5786efa494e3e04a931f0ac5409",
+  "source_sha256": "f0545aaa3b036e58023e3f90f461f9017a8315825bc13867578bbd32dd5a129c"
+}

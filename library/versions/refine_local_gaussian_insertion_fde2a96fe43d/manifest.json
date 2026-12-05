@@ -1,0 +1,296 @@
+{
+  "name": "refine_local_gaussian_insertion",
+  "version": "refine_local_gaussian_insertion_fde2a96fe43d",
+  "parent": null,
+  "description": "Targetless local geometry refinement, replacing the former target-image/contact-appearance fitter. Calls stable compose_gaussian_asset for validated placement and SH promotion. Native base-white/asset-black contribution minus residual isolated transmittance estimates excess original-scene contribution in opaque inserted interiors. Fit cameras alone seed compact smooth nonnegative spatial fields, with isolated native inverse-depth filtering to avoid hidden-row seeds. An explicit world direction, maximum world displacement and movable selection (reviewed row indices or explicit leakage_field) are required. Optional protected rows and fit-view protected masks pin rows with a smooth boundary taper. Searches low-dimensional local fields, chooses one candidate on fit views only, then evaluates held-out views once for acceptance, never tuning to held-out scores. Gates leakage in fixed and moving interiors, projected drift, silhouette IoU, fixed-interior holes, outside footprint alpha spill, outside RGB changes and neighbor displacement strain. Failure returns the initial composition byte-for-byte. Returns per-row actual/attempted displacement, masks, raw alpha/base/excess arrays, full-scene renders and enlarged paired audit crops. No recoloring, base geometry removal, semantic templates, mesh conversion or automatic direction inference. Diagnosis mode performs no search. This tool no longer accepts generated RGB targets or contact darkening; use separate appearance tools when appropriate. SciPy is required in the host or native environment; an append-only host support path handles the supplied native environment without installing packages. The harness selects the configured native Gaussian interpreter.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "occlusion_clearance",
+          "diagnose"
+        ],
+        "default": "occlusion_clearance"
+      },
+      "base_model": {
+        "type": "string"
+      },
+      "asset_model": {
+        "type": "string"
+      },
+      "asset_index_range": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "world_transform": {
+        "type": "array"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "train_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "validation_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "direction": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Explicit world displacement direction, normalized by tool. No inferred semantic outward direction."
+      },
+      "max_distance": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Maximum nonnegative world displacement per inserted row."
+      },
+      "movable": {
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "leakage_field"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "description": "Asset-local row indices after optional extraction, or NPY boolean mask/integer indices, or explicit generic leakage_field authorization."
+      },
+      "protected_rows": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "protected_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Fit-view binary masks; rows projecting inside are pinned. Held-out masks cannot drive fitting."
+      },
+      "masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Optional evaluation masks keyed by view, intersected with baseline opaque interiors. Silhouette and preservation checks remain unmasked."
+      },
+      "field_radius": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Compact field support radius in world units; default 0.15 times inserted AABB diagonal."
+      },
+      "field_centers": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "default": 4
+      },
+      "amplitudes": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "minItems": 1,
+        "maxItems": 8,
+        "default": [
+          0.25,
+          0.5,
+          1
+        ]
+      },
+      "leakage_threshold": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.02
+      },
+      "opaque_threshold": {
+        "type": "number",
+        "minimum": 0.9,
+        "exclusiveMaximum": 1,
+        "default": 0.99
+      },
+      "interior_erosion": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8,
+        "default": 1
+      },
+      "min_interior_pixels": {
+        "type": "integer",
+        "minimum": 4,
+        "default": 32
+      },
+      "min_relative_improvement": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.05
+      },
+      "min_absolute_improvement": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.001
+      },
+      "per_view_leakage_tolerance": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.1,
+        "default": 0.002
+      },
+      "max_projected_drift": {
+        "type": "number",
+        "minimum": 0,
+        "default": 3
+      },
+      "min_silhouette_iou": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.97
+      },
+      "max_hole_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.01
+      },
+      "spill_dilation": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 24,
+        "default": 3
+      },
+      "max_spill_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.002
+      },
+      "max_neighbor_strain": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.5
+      },
+      "outside_mae_limit": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.05,
+        "default": 0.002
+      },
+      "outside_max_limit": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.05
+      },
+      "movement_penalty": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.001
+      },
+      "silhouette_penalty": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.05
+      },
+      "strain_penalty": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.002
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 512
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "black",
+          "white"
+        ],
+        "default": "black"
+      },
+      "gpu": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "gaussian_repo": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "base_model",
+      "asset_model",
+      "cameras",
+      "train_views",
+      "validation_views",
+      "direction",
+      "max_distance",
+      "movable"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "66520f74f9460bf872484cb7b94d3dc327ea7733f6e48996f60aef620ed6626e",
+  "source_sha256": "0388c494af31199db78994532dbcfc3dfec52e8019d6e616ef6f912aa3d7ba4a"
+}

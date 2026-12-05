@@ -1,0 +1,70 @@
+{
+  "name": "registered_multiview_region_masks",
+  "goal": "Prepare explicit masks for caller-named regions on every supplied registered camera view, reusing reviewed masks or composing unambiguous runtime prompt masks without silently dropping views.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "views": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        }
+      },
+      "regions": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "prompts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "existing_masks": {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 600
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "views",
+      "regions"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "depth_warping",
+  "goal": "Reproject selected source image pixels into a target camera using depth and registered camera geometry.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "image": {
+        "type": "string"
+      },
+      "depth": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "source_view": {
+        "type": "string"
+      },
+      "target_view": {
+        "type": "string"
+      },
+      "mask": {
+        "type": "string"
+      },
+      "target_depth": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "image",
+      "depth",
+      "cameras",
+      "source_view",
+      "target_view"
+    ],
+    "additionalProperties": false
+  }
+}

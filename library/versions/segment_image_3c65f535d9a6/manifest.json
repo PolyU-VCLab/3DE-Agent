@@ -1,0 +1,37 @@
+{
+  "name": "segment_image",
+  "version": "segment_image_3c65f535d9a6",
+  "parent": null,
+  "description": "SAM3 text/optional pixel-box inference on ONE image. Returns all detected instances, their masks/scores and overlays. Short noun-phrase prompts work best. An empty detection is not proof of absence.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "image": {
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "box": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "threshold": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "image",
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "918cd1e0eb365343a47bf5b92c9ff6450a78a7f57cf2c79158df751ad1bce184",
+  "source_sha256": "4df8d7ae618421f887abd4fbcd85e7f21c0760af2252ff2bcf1317a63e478759"
+}

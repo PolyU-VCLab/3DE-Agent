@@ -1,0 +1,162 @@
+{
+  "name": "distill_mesh_to_gaussian",
+  "version": "distill_mesh_to_gaussian_979adde8e599",
+  "parent": null,
+  "description": "Calls reusable rasterize_colored_mesh_teachers on the actual input mesh, then fits native differentiable Gaussian RGB/opacity/scales. Centers and tangent orientations remain at barycentric mesh samples. Uses black/white composites, silhouettes, highpass residual and teacher-flat-region grain loss. Held-out targets are never gradient-fit; checkpoints regressions roll back to initialization. Returns local Gaussian model/PLY, teacher/initial/final previews and metrics. Optional proper similarity placement/base composition preserves original base records and registered camera bytes exactly. Opaque ambient+Lambert base-color approximation; no specular PBR, generated image edits, placement inference or contact shadows. Requires installed nvdiffrast and native Gaussian environments. Residual grain/fine feature blur can remain; output-scale and view budgets matter. The harness selects the configured native Gaussian interpreter. Fits bounded local tangent-space displacements along with appearance and scale; validate novel views because the original mesh surface is approximated locally. Fits color and opacity residuals with same-material, local surface-neighbor regularization; the original mesh colors are not averaged. When an isolated RGBA reference image is available, provide reference_image to correct asset appearance; inspect the provided reference and novel-view previews. Single input views do not supervise hidden surfaces. Refine before applying world_transform or base_model.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "mesh": {
+        "type": "string"
+      },
+      "samples": {
+        "type": "integer",
+        "minimum": 2000,
+        "maximum": 1000000,
+        "default": 180000
+      },
+      "iterations": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000,
+        "default": 240
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 64,
+        "maximum": 1024,
+        "default": 256
+      },
+      "train_views": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 80,
+        "default": 24
+      },
+      "validation_views": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 24,
+        "default": 6
+      },
+      "supersampling": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "default": 2
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "up_axis": {
+        "type": "string",
+        "enum": [
+          "x",
+          "y",
+          "z"
+        ],
+        "default": "z"
+      },
+      "ambient": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.75
+      },
+      "diffuse": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.25
+      },
+      "light_direction": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "initial_tangent_scale": {
+        "type": "number",
+        "minimum": 0.3,
+        "maximum": 2,
+        "default": 0.8
+      },
+      "thickness_ratio": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.5,
+        "default": 0.15
+      },
+      "max_rgb_change": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.08
+      },
+      "max_log_scale_change": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0.8
+      },
+      "learning_rate": {
+        "type": "number",
+        "minimum": 0.0001,
+        "maximum": 0.1,
+        "default": 0.025
+      },
+      "grain_weight": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 200,
+        "default": 20
+      },
+      "world_transform": {
+        "type": "array",
+        "description": "Optional row-major 4x4 proper similarity from mesh to world."
+      },
+      "base_model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string",
+        "description": "Registered cameras.json required with base_model; byte-preserved."
+      },
+      "gaussian_repo": {
+        "type": "string"
+      },
+      "gpu": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "reference_image": {
+        "type": "string",
+        "description": "Optional isolated RGBA image used for reference-guided material fitting."
+      },
+      "appearance_resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 512
+      },
+      "appearance_steps": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1500,
+        "default": 350
+      }
+    },
+    "required": [
+      "mesh"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "9ec5ebb7575fb07a91dc8ad16c617d635cbd776d43b5ad83fb42572f23e01ede",
+  "source_sha256": "69cfa67f155d708fa11438817feac63fd52fd1f916413630c8ba722f8aff1eb0"
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.secrets/
+config.local.json
+outputs/
+runs/
+weights/
+third_party/
+*.ckpt
+*.safetensors
+*.ply
+library/cases/
+.gpu_locks/

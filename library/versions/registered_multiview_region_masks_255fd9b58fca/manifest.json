@@ -1,0 +1,76 @@
+{
+  "name": "registered_multiview_region_masks",
+  "version": "registered_multiview_region_masks_255fd9b58fca",
+  "parent": null,
+  "description": "Renders the caller's full registered view list once; for each named region and view, uses reviewed existing_masks when provided, otherwise segments each runtime noun-phrase prompt and unions exactly one detected instance per prompt. Ambiguous/empty segmentation yields review_required and complete=false; it is never treated as object absence. Returns same-resolution union masks, review overlays, per-region view maps directly usable as remove_masks/protected_masks, render references and provenance. No semantic defaults, view caps, geometric templates or edit execution. Existing mask inputs must already be registered to the specified model/cameras; aspect/size checks cannot certify registration. Independent SAM calls for registered views and prompts run concurrently on the configured SAM GPU pool; per-view ambiguity and failures remain explicit.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "views": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        }
+      },
+      "regions": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "prompts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "existing_masks": {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 600
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "views",
+      "regions"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "2fe58dabd5e2b8982566433be0a5c5aa25dfe8feeb8790e69ab853d2b150ea11",
+  "source_sha256": "0aae0d05ae711c6fde462749f6b40ae4ed975dfafed5365357adea0aaa4fb44c"
+}

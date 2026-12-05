@@ -1,0 +1,102 @@
+{
+  "name": "rasterize_colored_mesh_teachers",
+  "version": "rasterize_colored_mesh_teachers_51c6863f5963",
+  "parent": null,
+  "description": "Uses nvdiffrast, unsigned smooth normal moments, perspective cameras fit to actual mesh extents, and ambient+oriented Lambert lighting. Returns synthetic train/held-out RGB/mask/depth NPZs, actual previews, cameras and surface-sampled initialization in normalized coordinates plus reversible mesh normalization. Only training views orient initialization normals by depth visibility. Native NPZ RGB/PBR base color or trimesh colors; opaque diffuse approximation, not full PBR or image generation. The harness selects the configured mesh renderer interpreter. Rasterizes large meshes in face blocks with camera-depth compositing and integer global face IDs; overlapping near-coplanar tie behavior may differ from a monolithic raster.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "mesh": {
+        "type": "string"
+      },
+      "samples": {
+        "type": "integer",
+        "minimum": 2000,
+        "maximum": 1000000,
+        "default": 180000
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 64,
+        "maximum": 1024,
+        "default": 256
+      },
+      "train_views": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 80,
+        "default": 24
+      },
+      "validation_views": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 24,
+        "default": 6
+      },
+      "supersampling": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "default": 2
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "up_axis": {
+        "type": "string",
+        "enum": [
+          "x",
+          "y",
+          "z"
+        ],
+        "default": "z"
+      },
+      "ambient": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.75
+      },
+      "diffuse": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.25
+      },
+      "light_direction": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "initial_tangent_scale": {
+        "type": "number",
+        "minimum": 0.3,
+        "maximum": 2,
+        "default": 0.8
+      },
+      "thickness_ratio": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.5,
+        "default": 0.15
+      },
+      "gpu": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "mesh"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "69cf6d273d5999ac0f69d04ae582c521ff2a1d389063c6a0ab2111a0b01ec89e",
+  "source_sha256": "ff4dd6cd6557794a10603c6898a2726a8b43a293d6d05cba912940f26c266d18"
+}

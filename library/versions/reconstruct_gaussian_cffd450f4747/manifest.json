@@ -1,0 +1,132 @@
+{
+  "name": "reconstruct_gaussian",
+  "version": "reconstruct_gaussian_cffd450f4747",
+  "parent": null,
+  "description": "Backward compatible images/scene/iterations fresh reconstruction (7k default); source rehabilitation defaults to native 30k and requires explicit validation_views and byte-identical original registered images. source_model may be a model directory or PLY with explicit source_cameras. Complete filename/dimension/calibration checks, native sparse initialization and ordinary densification, no camera or exposure fitting, no warm start, no semantic geometry. train_views defaults to validation complement. Held-out RGB is not loaded into training; supplied SfM geometry/colors may contain validation observations and are disclosed as shared. Returns selected model/checkpoint/cameras plus all checkpoint audits, actual RGB/detail panels, provenance and rollback report. Relative validation improvement is not an absolute quality guarantee; inspect images. Redo instance selection on the fresh topology and perform subtraction/support transport separately. Never use this original-scene comparison path to train an edited model on unmasked original images. The harness selects the configured native Gaussian interpreter.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "string"
+      },
+      "scene": {
+        "type": "string"
+      },
+      "iterations": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Fresh no-source default 7000; original-scene rehabilitation default 30000. Native densification ends at 15000 by default."
+      },
+      "source_model": {
+        "type": "string"
+      },
+      "source_cameras": {
+        "type": "string"
+      },
+      "train_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "validation_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "audit_train_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "training_resolution": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "Maximum training longest edge; 0 full registered size; no upscaling."
+      },
+      "evaluation_resolution": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "Audit longest edge; 0 largest registered edge. Fixed intrinsics scale aspect-preservingly."
+      },
+      "save_iterations": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "uniqueItems": true
+      },
+      "densify_from_iter": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "densify_until_iter": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "densification_interval": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "densify_grad_threshold": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "opacity_reset_interval": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "position_lr_max_steps": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "lambda_dssim": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "min_validation_psnr_gain_db": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.25
+      },
+      "max_validation_detail_error_ratio": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "default": 1.0
+      },
+      "max_per_view_psnr_drop_db": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.5
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 10800
+      }
+    },
+    "required": [
+      "images",
+      "scene"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "a4d268af3471a2cd66a599fc7ff2dcc65a32a4922abc34301de04989dab2878a",
+  "source_sha256": "a6d26bab903048cd1af428c5b2659c0c66de315350f758a7a2c54d83f741ece6"
+}

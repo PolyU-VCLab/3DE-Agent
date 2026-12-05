@@ -1,0 +1,124 @@
+{
+  "name": "registered_patch_frame",
+  "goal": "Fit a bounded plane from registered compact observed anchors, lift image footprints using the explicit n·x=d convention, and map original indices to current exact retained rows.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "anchor_indices": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "source_model": {
+        "type": "string"
+      },
+      "retained_provenance": {
+        "type": "string"
+      },
+      "anchor_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "anchor_depths": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "minimum_views": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 2
+      },
+      "depth_tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "max_anchor_scale": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "plane_tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "normal_hint": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "minimum_consensus": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 1,
+        "default": 0.65
+      },
+      "footprints": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "view": {
+              "type": "string"
+            },
+            "mask": {
+              "type": "string"
+            },
+            "pixels": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "image_size": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "view"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "max_anchor_scale",
+      "plane_tolerance",
+      "normal_hint"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "name": "bend_gaussians_direct",
+  "version": "bend_gaussians_direct_6dde9c21e0c6",
+  "parent": null,
+  "description": "Category-independent constant-curvature bend with caller-supplied frame, curvature, pin length, budgets and disjoint review/audit views. Transports full covariance by J C J^T, normals by inverse transpose, and degree-wise native SH by polar(J). Bounds Taylor remainder over the complete finite-sigma covariance ellipsoid including the pin seam, and checks finite-support determinant/stretch plus sampled displacement. Optional bounded binary subdivision preserves actual covariance moments and integrated 3D optical mass, checks serialized mixture moments, and must pass independently rendered source-pose RGB/detail gates in every view. No fitting, tangent reconstruction, masks used for geometry, semantic templates, or automatic tolerance relaxation. Failed gates return the source with explicit candidate mapping and rollback crops. Accepted means caller budgets passed, not semantic or deformed-detail certification; visual review remains required.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "cameras",
+      "reviewed_selection",
+      "review_views",
+      "audit_views",
+      "regions",
+      "bend",
+      "budgets",
+      "identity_gates"
+    ],
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "reviewed_selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "source_sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        }
+      },
+      "review_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audit_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "regions": {
+        "type": "object",
+        "description": "Each requested view needs detail_box and attachment_box [left,top,right,bottom] at requested render resolution. Optional protected_mask gates edited pixel changes.",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "detail_box",
+            "attachment_box"
+          ],
+          "properties": {
+            "detail_box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "attachment_box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "protected_mask": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "bend": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "anchor",
+          "direction",
+          "bend_direction",
+          "curvature",
+          "pinned_length"
+        ],
+        "properties": {
+          "anchor": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "direction": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "bend_direction": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "curvature": {
+            "type": "number"
+          },
+          "pinned_length": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "budgets": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "support_sigma",
+          "max_world_error",
+          "max_relative_error",
+          "min_determinant",
+          "stretch_bounds",
+          "max_displacement",
+          "max_selected_kernels",
+          "max_added_rows",
+          "max_children_per_row",
+          "max_split_rounds"
+        ],
+        "properties": {
+          "support_sigma": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "max_world_error": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_relative_error": {
+            "type": "number",
+            "minimum": 0
+          },
+          "min_determinant": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "stretch_bounds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "max_displacement": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_selected_kernels": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000000
+          },
+          "max_added_rows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "max_children_per_row": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256
+          },
+          "max_split_rounds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          }
+        }
+      },
+      "identity_gates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "full_rgb_mae",
+          "region_rgb_mae",
+          "detail_mae",
+          "pixel_max",
+          "protected_max"
+        ],
+        "properties": {
+          "full_rgb_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "region_rgb_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "detail_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "pixel_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "protected_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "allow_subdivision": {
+        "type": "boolean",
+        "default": false
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1600,
+        "default": 800
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 1800,
+        "default": 600
+      }
+    }
+  },
+  "contract_sha256": "6786a5d5bc5edd426e28845a490d7aa96cf94c6c47ad025aa4afcc0bae8a1a55",
+  "source_sha256": "64215edc6d0b1c14cf4afd23e538f70de04de5afe387d6d10e0cb3cb6c7cc802"
+}

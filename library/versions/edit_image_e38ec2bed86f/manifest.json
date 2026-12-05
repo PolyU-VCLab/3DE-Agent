@@ -1,0 +1,32 @@
+{
+  "name": "edit_image",
+  "version": "edit_image_e38ec2bed86f",
+  "parent": null,
+  "description": "GPT Image 2.5 image editing. images[0] is the default target; later images are references. Full-frame aspect-preserving API canvas is restored to target native size. No automatic segmentation or compositing.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "target_index": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "images",
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "c540faf80fbf33663355eccf9ae16a0a50911fe21f1f81458ed042e3886f6633",
+  "source_sha256": "2aec9226e7ae645ec5bac6388a532afe4d584c500384b76dc2a3dfcf5abff9f1"
+}

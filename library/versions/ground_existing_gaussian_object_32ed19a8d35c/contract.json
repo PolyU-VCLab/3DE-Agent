@@ -1,0 +1,277 @@
+{
+  "name": "ground_existing_gaussian_object",
+  "goal": "Rigidly settle an existing selected Gaussian object onto a measured remaining local support, preserving all other serialized bytes and validating bounded contact, coverage and collision proxies before output.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "position_policy": {
+        "type": "string",
+        "enum": [
+          "keep_world_position",
+          "settle_on_remaining_support"
+        ]
+      },
+      "world_up": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "max_translation": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "contact_tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "object_max_scale": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "object_indices": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "object_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 2
+      },
+      "object_depths": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "object_bounds": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "exclude_indices": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "exclude_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "min_votes": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 2
+      },
+      "depth_tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "mask_dilation": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 2
+      },
+      "silhouette_completion": {
+        "type": "boolean",
+        "default": true
+      },
+      "covariance_sigma": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 3,
+        "default": 2
+      },
+      "base_quantile": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.02,
+        "default": 0.005
+      },
+      "min_opacity": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.5,
+        "default": 0.05
+      },
+      "support": {
+        "type": "object",
+        "properties": {
+          "indices": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            ]
+          },
+          "bounds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "depths": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "samples": {
+            "type": "string",
+            "description": "NPZ from analyze_supported_surfaces with positions/confidence/blocked, or .npy Nx3 reviewed world anchors."
+          },
+          "plane": {
+            "type": "object",
+            "properties": {
+              "normal": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "offset": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "normal",
+              "offset"
+            ],
+            "additionalProperties": false
+          },
+          "plane_tolerance": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_splat_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "coverage_radius": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_slope_degrees": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 45,
+            "default": 20
+          }
+        },
+        "required": [
+          "plane_tolerance",
+          "max_splat_scale",
+          "coverage_radius"
+        ],
+        "additionalProperties": false
+      },
+      "max_collision_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.1,
+        "default": 0.01
+      },
+      "preview_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "held_out_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "held_out_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Optional independent before-selection masks; never used to select or place."
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 600
+      },
+      "selection": {
+        "type": "string",
+        "description": "Hash-bound locate_gaussian_object selection.npz, used as object indices; selection views cannot overlap held-out views."
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "position_policy",
+      "world_up",
+      "max_translation",
+      "contact_tolerance",
+      "object_max_scale",
+      "support",
+      "held_out_views"
+    ],
+    "additionalProperties": false
+  }
+}

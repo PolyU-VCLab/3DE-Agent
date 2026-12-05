@@ -1,0 +1,30 @@
+{
+  "name": "render_gaussian",
+  "goal": "Render a Gaussian model at explicitly registered cameras without changing geometry or camera framing.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "views"
+    ],
+    "additionalProperties": false
+  }
+}

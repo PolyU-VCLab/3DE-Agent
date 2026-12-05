@@ -1,0 +1,150 @@
+VERSION_DICT:
+  H: 576
+  W: 576
+  T: 21
+  C: 4
+  f: 8
+  options:
+    chunk_strategy: nearest-gt
+    video_save_fps: 30.0
+    beta_linear_start: 5.0e-06
+    log_snr_shift: 2.4
+    guider_types: 1
+    cfg: 1.0
+    cfg_min: 1.0
+    camera_scale: 2.0
+    num_steps: 40
+    encoding_t: 1
+    decoding_t: 1
+    num_inputs: None
+    seed: 23
+    test_save_dir: temp_newfrost_wildrgbd600_opsd_onlyc_result
+model:
+  target: seva.removal_opsd_v2_allgtx0_epsweight_nosamplelast8_duallora_onlyc_engine.RemovalOPSDV2AllGTx0EpsWeightNoSampleLast8DualLoRAOnlyCEngine
+  base_learning_rate: 1.0e-05
+  params:
+    ucg_rate: 0.0
+    disable_first_stage_autocast: false
+    log_keys:
+    - txt
+    VERSION_DICT: ${VERSION_DICT}
+    loss_weighting_config:
+      target: sgm.modules.diffusionmodules.loss_weighting.EpsWeighting
+    sigma_sampler_config:
+      target: sgm.modules.diffusionmodules.sigma_sampling.DiscreteSampling
+      params:
+        num_idx: 1000
+        discretization_config:
+          target: seva.sampling.DDPMDiscretization
+    scheduler_config:
+      target: sgm.lr_scheduler.LambdaLinearScheduler
+      params:
+        warm_up_steps:
+        - 0
+        cycle_lengths:
+        - 10000000000000
+        f_start:
+        - 1.0e-06
+        f_max:
+        - 1.0
+        f_min:
+        - 1.0
+    baseline_denoiser_config:
+      target: seva.sampling.DiscreteDenoiser
+      params:
+        num_idx: 1000
+        device: cuda
+        discretization_config:
+          target: seva.sampling.DDPMDiscretization
+    denoiser_config:
+      target: seva.sampling.DiscreteDenoiser
+      params:
+        num_idx: 1000
+        device: cuda
+        discretization_config:
+          target: seva.sampling.DDPMDiscretization
+    network_config:
+      target: sgm.modules.diffusionmodules.openaimodel.UNetModel
+      params:
+        use_checkpoint: true
+        in_channels: 4
+        out_channels: 4
+        model_channels: 320
+        attention_resolutions:
+        - 1
+        - 2
+        - 4
+        num_res_blocks: 2
+        channel_mult:
+        - 1
+        - 2
+        - 4
+        - 4
+        num_head_channels: 64
+        num_classes: sequential
+        adm_in_channels: 1792
+        num_heads: 1
+        transformer_depth: 1
+        context_dim: 768
+        spatial_transformer_attn_type: softmax-xformers
+    conditioner_config:
+      target: seva.model_conditioner.SevaConditioner_v14
+      params:
+        ae:
+          target: sgm.models.autoencoder.AutoEncoder
+          params:
+            chunk_size: 1
+        conditioner:
+          target: seva.modules.conditioner.CLIPConditioner
+        version_dict:
+          H: ${VERSION_DICT.H}
+          W: ${VERSION_DICT.W}
+          T: ${VERSION_DICT.T}
+          C: ${VERSION_DICT.C}
+          f: ${VERSION_DICT.f}
+          options: ${VERSION_DICT.options}
+        encoding_t: ${VERSION_DICT.options.encoding_t}
+    first_stage_config:
+      target: sgm.models.autoencoder.AutoencoderKL
+      params:
+        ckpt_path: ${oc.env:OPSD_VAE_CHECKPOINT,../weights/sdxl_vae.safetensors}
+        embed_dim: 4
+        monitor: val/rec_loss
+        ddconfig:
+          attn_type: vanilla-xformers
+          double_z: true
+          z_channels: 4
+          resolution: 256
+          in_channels: 3
+          out_ch: 3
+          ch: 128
+          ch_mult:
+          - 1
+          - 2
+          - 4
+          - 4
+          num_res_blocks: 2
+          attn_resolutions: []
+          dropout: 0.0
+        lossconfig:
+          target: torch.nn.Identity
+    loss_fn_config:
+      target: sgm.modules.diffusionmodules.loss.StandardDiffusionLoss
+      params:
+        loss_weighting_config:
+          target: sgm.modules.diffusionmodules.loss_weighting.EpsWeighting
+        sigma_sampler_config:
+          target: sgm.modules.diffusionmodules.sigma_sampling.DiscreteSampling
+          params:
+            num_idx: 1000
+            discretization_config:
+              target: seva.sampling.DDPMDiscretization
+    teacher_cfg: 1.0
+    teacher_cfg_min: 1.0
+    opsd_rollout_steps: 20
+    opsd_loss_weighting: eps
+    gt_state_start_action: 12
+    dual_lora_rank: 8
+    tail_microbatch_size: 1
+    ckpt_path: null
+    load_teacher: false

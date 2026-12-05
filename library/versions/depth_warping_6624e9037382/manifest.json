@@ -1,0 +1,44 @@
+{
+  "name": "depth_warping",
+  "version": "depth_warping_6624e9037382",
+  "parent": null,
+  "description": "Forward-project source RGB with camera-Z depth (.npy) to a target view; output warped RGB, white=valid coverage mask and target camera-Z depth. cameras is the render_gaussian output cameras.json, and source_view/target_view identify its camera names. Optional source mask selects white pixels; optional target_depth rejects points occluded by known target geometry. Inputs must match camera raster sizes. Both cameras must share a world frame and depth must use that frame’s scale; DA3 predictions are not automatically aligned to COLMAP. No depth estimation, editing or hole filling is performed.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "image": {
+        "type": "string"
+      },
+      "depth": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "source_view": {
+        "type": "string"
+      },
+      "target_view": {
+        "type": "string"
+      },
+      "mask": {
+        "type": "string"
+      },
+      "target_depth": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "image",
+      "depth",
+      "cameras",
+      "source_view",
+      "target_view"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "7007589e08f30a2b839e0a6724d5b0c35f5b39f485eb856f15255a94c7abd261",
+  "source_sha256": "9d3b51fffadad0bd4a25edcbf829a9cd88e8488f6b6f4f7a8a7a1960f5795214"
+}

@@ -1,0 +1,194 @@
+{
+  "name": "locate_gaussian_object",
+  "version": "locate_gaussian_object_01548e0ae424",
+  "parent": null,
+  "description": "Locate one 3D Gaussian object from multiview positive masks or object_prompt, with optional exclusion masks. Reuses source extraction covariance/depth voting, never edits the source. Returns hash-bound selection.npz, row indices, diagnostic overlays, masks and reference renders. Projected center overlays are not occlusion-aware. Feed selection to extract_gaussian_asset or recolor_gaussian_object; selection to preservation_aware_gaussian_removal and ground_existing_gaussian_object. Selection needs review and does not certify semantic completeness. Returns unseen_selected_rows and unseen_selected_fraction: selected rows with no depth-visible mask support in the selection views may include hidden backing; inspect before extraction or removal. This diagnostic is approximate and does not automatically reject rows.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "selection_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2
+      },
+      "held_out_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "positive_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      },
+      "exclusion_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      },
+      "fill_holes": {
+        "type": "boolean",
+        "default": false
+      },
+      "closing_pixels": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 0
+      },
+      "mask_tolerance_pixels": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 8,
+        "default": 1
+      },
+      "reference_renders": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "rgb": {
+              "type": "string"
+            },
+            "depth": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rgb",
+            "depth"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "bounds": {
+        "type": "array",
+        "description": "Reviewed world AABB [[min],[max]]."
+      },
+      "reviewed_selection": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "source_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "min_views": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 2
+      },
+      "min_positive_fraction": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 1,
+        "default": 0.5
+      },
+      "max_negative_fraction": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 1,
+        "default": 0.6
+      },
+      "max_contradictions": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "depth_tolerance_fraction": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.2,
+        "default": 0.02
+      },
+      "sigma_extent": {
+        "type": "number",
+        "minimum": 2,
+        "maximum": 4,
+        "default": 3
+      },
+      "quadrature_steps": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 15,
+        "default": 9
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 731
+      },
+      "object_prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Short noun phrase; segment missing selection-view masks."
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "selection_views",
+      "held_out_views"
+    ],
+    "anyOf": [
+      {
+        "required": [
+          "positive_masks"
+        ]
+      },
+      {
+        "required": [
+          "object_prompt"
+        ]
+      }
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "ff7101b7666620ab374aee4e298d66d94fbdecd39191d8d7b797c0c953b9d92b",
+  "source_sha256": "d5a1ece3e42a844a3cf7df82f5d899cccbb7cbeda6b75633aa9f5a6e54b667fe"
+}

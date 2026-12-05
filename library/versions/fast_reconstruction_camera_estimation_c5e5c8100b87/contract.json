@@ -1,0 +1,19 @@
+{
+  "name": "fast_reconstruction_camera_estimation",
+  "goal": "Estimate multiview depth and camera geometry for fast scene reconstruction, recording coordinate conventions.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "images"
+    ],
+    "additionalProperties": false
+  }
+}

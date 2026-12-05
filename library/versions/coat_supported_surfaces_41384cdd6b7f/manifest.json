@@ -1,0 +1,122 @@
+{
+  "name": "coat_supported_surfaces",
+  "version": "coat_supported_surfaces_41384cdd6b7f",
+  "parent": null,
+  "description": "Consumes analyze_supported_surfaces JSON/NPZ. Material RGB, world thickness, coverage and granularity (detail correlation length, not sampling pitch) are runtime inputs. Creates a standalone Gaussian asset and composed model with every original vertex row and all camera bytes verified unchanged. Contact-based thickness/opacity taper preserves existing contact cues; bounded obstacle AO, inherited local luminance and coherent multiscale detail avoid flat bright sheets. Source fingerprints must match. Zero coverage produces an unchanged composition and empty asset. Optional validation cameras must be disjoint from both analysis and preview views. Returns diagnostics and optional stable renders; it does not certify perceptual correctness or extrapolate unsupported surfaces. The harness selects the CPU interpreter; do not provide a Python path.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "analysis": {
+        "type": "string",
+        "description": "surfaces.json from analyze_supported_surfaces"
+      },
+      "color": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "thickness": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "World units; maximum 1.5 analyzed sample spacing."
+      },
+      "coverage": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "granularity": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "World correlation length of surface detail; does not change sample density."
+      },
+      "opacity": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 0.98,
+        "default": 0.85
+      },
+      "contact_darkening": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.85,
+        "default": 0.55
+      },
+      "contact_radius_relative": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 12,
+        "default": 3
+      },
+      "occlusion_strength": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.8,
+        "default": 0.25
+      },
+      "retain_shading": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.8,
+        "default": 0.25
+      },
+      "detail_amplitude": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.3,
+        "default": 0.08
+      },
+      "exposure_strength": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.8
+      },
+      "min_confidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.22
+      },
+      "seed": {
+        "type": "integer",
+        "default": 19
+      },
+      "preview_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "validation_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 600
+      }
+    },
+    "required": [
+      "analysis",
+      "color",
+      "thickness",
+      "coverage",
+      "granularity"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "8e9fe5822d65ce4b0207b7e876f4398bb80228b4cc3e3b8c39732812c8cccc35",
+  "source_sha256": "b2c866dcf61286c24584d71c83ced186b1c0249e100e21bf6692e58bddb22b4d"
+}

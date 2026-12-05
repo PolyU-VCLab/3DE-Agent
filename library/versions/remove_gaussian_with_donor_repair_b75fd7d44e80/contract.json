@@ -1,0 +1,334 @@
+{
+  "name": "remove_gaussian_with_donor_repair",
+  "goal": "Localized Gaussian subtraction and coherent donor transport into evidence-bounded support holes, with exact preservation, full SH/covariance provenance and multiview boundary diagnostics.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "remove_indices": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ],
+        "description": ".npy/.npz path (indices or remove key) or integer array; bool masks in files must match original row count. Compact/protected support must instead use contaminated_indices."
+      },
+      "object_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "object_depths": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Registered camera-z .npy arrays for mask visibility checks."
+      },
+      "object_bounds": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "min_votes": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 2
+      },
+      "mask_dilation": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32,
+        "default": 2
+      },
+      "covariance_sigma": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 4,
+        "default": 2
+      },
+      "minimum_object_height": {
+        "type": "number",
+        "minimum": 0
+      },
+      "depth_tolerance": {
+        "type": "number",
+        "minimum": 0
+      },
+      "support": {
+        "type": "object",
+        "properties": {
+          "indices": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            ]
+          },
+          "bounds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "plane": {
+            "type": "object",
+            "properties": {
+              "normal": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "offset": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "normal",
+              "offset"
+            ],
+            "additionalProperties": false
+          },
+          "normal_hint": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "plane_tolerance": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_splat_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "layer_indices": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            ],
+            "description": "Optional explicitly reviewed observed support/shading layers for coverage and transport; not plane-fitting anchors. Each must lie within layer_height_range and max_layer_scale."
+          },
+          "layer_height_range": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "max_layer_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "tangent_u": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "plane_tolerance",
+          "max_splat_scale"
+        ],
+        "additionalProperties": false
+      },
+      "contaminated_indices": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ],
+        "description": "Explicit damaged support rows, bounded by repair polygon; no automatic support clearing."
+      },
+      "repair": {
+        "type": "object",
+        "properties": {
+          "footprint_world": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "description": "Coplanar convex polygon bounding permitted contamination deletion and donor centers."
+          },
+          "contact_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional further footprint intersection by plane projection in every supplied view."
+          },
+          "cell_size": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "donor_indices": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            ]
+          },
+          "candidate_shifts": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "description": "World SOURCE-to-TARGET tangent translations; otherwise bounded local search."
+          },
+          "max_shift": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "coverage_mode": {
+            "type": "string",
+            "enum": [
+              "donor_relative",
+              "absolute"
+            ],
+            "default": "donor_relative"
+          },
+          "hole_coverage": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.99,
+            "default": 0.5,
+            "description": "Fraction of reference optical thickness in donor_relative mode, absolute alpha in absolute mode."
+          },
+          "target_coverage": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 0.999,
+            "default": 0.95,
+            "description": "Maximum added+retained planar alpha; target mass otherwise follows the transported donor, not a uniform field."
+          },
+          "min_donor_coverage": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1,
+            "default": 0.65
+          },
+          "feather_cells": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 1
+          },
+          "max_grid_cells": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 4000000,
+            "default": 1000000
+          }
+        },
+        "required": [
+          "footprint_world",
+          "cell_size"
+        ],
+        "additionalProperties": false
+      },
+      "preview_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "held_out_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1600,
+        "default": 600
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "support"
+    ],
+    "additionalProperties": false
+  }
+}

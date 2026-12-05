@@ -1,0 +1,22 @@
+{
+  "name": "generate_image",
+  "version": "generate_image_1ef6b20474b5",
+  "parent": null,
+  "description": "Native GPT Image 2.5 text-to-image, returning a 1024px image. Can produce an isolated object reference. Does not automatically extract or create a 3D object.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "cd889e0e7d9d9b57c53bbe888c71293dabade7b1b27b297eab38d7dbc1cfb3a5",
+  "source_sha256": "229075f1c05a6939ef15456a221c683ab5e2f2f63b8444db173f4640feb58ccb"
+}

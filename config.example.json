@@ -1,0 +1,34 @@
+{
+  "api_base_url": "https://api.openai.com",
+  "model": "gpt-5",
+  "image_model": "gpt-image-1",
+  "api_key_file": "",
+  "max_steps": 80,
+  "python": "/path/to/envs/seva/bin/python",
+  "gaussian_python": "/path/to/envs/gaussian_splatting/bin/python",
+  "gaussian_repo": "/path/to/third_party/gaussian-splatting",
+  "sam_python": "/path/to/envs/sam3/bin/python",
+  "depth_python": "/path/to/envs/sam3/bin/python",
+  "trellis_python": "/path/to/envs/trellis2/bin/python",
+  "opsd_python": "/path/to/envs/seva/bin/python",
+  "resources": {
+    "gaussian_repo": "/path/to/third_party/gaussian-splatting",
+    "sam_model": "facebook/sam3",
+    "depth_repo": "/path/to/third_party/depth-anything-3",
+    "depth_model": "depth-anything/DA3NESTED-GIANT-LARGE-1.1",
+    "trellis_repo": "/path/to/third_party/TRELLIS.2",
+    "dinov3_model": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+    "opsd_root": "./refiner",
+    "opsd_config": "./refiner/configs/inference.yaml",
+    "opsd_checkpoint": "./weights/3DE-Agent_REFINER.ckpt",
+    "opsd_vae_checkpoint": "./weights/sdxl_vae.safetensors"
+  },
+  "hf_cache": "~/.cache/huggingface/hub",
+  "readonly_binds": [
+    "/path/to/third_party/gaussian-splatting",
+    "/path/to/third_party/depth-anything-3",
+    "/path/to/third_party/TRELLIS.2",
+    "./refiner",
+    "./weights"
+  ]
+}

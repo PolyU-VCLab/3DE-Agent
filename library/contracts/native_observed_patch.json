@@ -1,0 +1,728 @@
+{
+  "name": "native_observed_patch",
+  "goal": "Hash-bound native residual attribution and bounded observed layered-donor transport selected on training-native seam and coverage, with disjoint one-shot held-out rollback and explicit residual re-attribution.",
+  "schema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "cameras": {
+            "type": "string"
+          },
+          "gaussian_repo": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string",
+            "description": "Exact current input PLY SHA256, mandatory for apply."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "attribute",
+              "apply"
+            ],
+            "default": "attribute"
+          },
+          "candidate_indices": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            ]
+          },
+          "training_views": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "held_out_views": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowed_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "protected_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "residual_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "gap_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "donor_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Reviewed clean source donor observations in every training camera, required for repair."
+          },
+          "resolution": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 1600,
+            "default": 600
+          },
+          "minimum_evidence_views": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 2
+          },
+          "minimum_row_mass": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 0.05
+          },
+          "max_row_outside_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.2,
+            "default": 0.01
+          },
+          "max_row_protected_mass": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0.01
+          },
+          "max_row_outside_mass": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0.1
+          },
+          "max_change_outside": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.02
+          },
+          "max_change_protected": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.01
+          },
+          "max_remaining_residual_alpha": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.02
+          },
+          "patch": {
+            "type": "object",
+            "properties": {
+              "frame": {
+                "type": "string"
+              },
+              "world_polygon": {
+                "type": "array",
+                "minItems": 3,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "donor_indices": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                ]
+              },
+              "height_range": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "max_donor_scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "candidate_shifts": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "transport_sets": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "shift": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "world_polygon": {
+                        "type": "array",
+                        "minItems": 3,
+                        "items": {
+                          "type": "array",
+                          "minItems": 3,
+                          "maxItems": 3,
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "donor_indices": {
+                        "oneOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "shift",
+                      "world_polygon"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "minimum_gap_alpha": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 0.999
+              },
+              "minimum_gap_coverage": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1
+              },
+              "minimum_donor_fraction": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 1,
+                "default": 0.5
+              },
+              "max_boundary_structure_jump": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.2
+              },
+              "max_boundary_observed_agreement": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.12
+              },
+              "minimum_observed_exterior_fraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.1
+              },
+              "max_transport_overlap_alpha": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.02
+              },
+              "minimum_clean_donor_fraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.95
+              },
+              "minimum_donor_observation_views": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              }
+            },
+            "required": [
+              "frame",
+              "world_polygon",
+              "donor_indices",
+              "height_range",
+              "max_donor_scale",
+              "minimum_gap_alpha",
+              "minimum_gap_coverage"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "model",
+          "cameras",
+          "gaussian_repo",
+          "candidate_indices",
+          "training_views",
+          "allowed_masks",
+          "protected_masks",
+          "residual_masks"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "cameras": {
+            "type": "string"
+          },
+          "gaussian_repo": {
+            "type": "string"
+          },
+          "training_views": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowed_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "protected_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "residual_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "frame": {
+            "type": "string",
+            "description": "Optional current hash-bound measured registered_patch_frame for signed-height/spread diagnostics only."
+          },
+          "source_sha256": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 1600,
+            "default": 600
+          },
+          "minimum_row_mass": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 0.05
+          },
+          "minimum_evidence_views": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "summary_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 30
+          },
+          "render_overlays": {
+            "type": "boolean",
+            "default": true
+          },
+          "mode": {
+            "type": "string",
+            "const": "discover"
+          }
+        },
+        "required": [
+          "model",
+          "cameras",
+          "gaussian_repo",
+          "training_views",
+          "allowed_masks",
+          "protected_masks",
+          "residual_masks",
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    ],
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "gaussian_repo": {
+        "type": "string"
+      },
+      "source_sha256": {
+        "type": "string"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "attribute",
+          "apply",
+          "discover"
+        ]
+      },
+      "candidate_indices": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "training_views": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        }
+      },
+      "held_out_views": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        }
+      },
+      "allowed_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "protected_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "residual_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "gap_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "donor_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Reviewed clean source donor observations in every training camera, required for repair."
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1600,
+        "default": 600
+      },
+      "minimum_evidence_views": {
+        "type": "integer"
+      },
+      "minimum_row_mass": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "default": 0.05
+      },
+      "max_row_outside_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.2,
+        "default": 0.01
+      },
+      "max_row_protected_mass": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.01
+      },
+      "max_row_outside_mass": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.1
+      },
+      "max_change_outside": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.02
+      },
+      "max_change_protected": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.01
+      },
+      "max_remaining_residual_alpha": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.02
+      },
+      "patch": {
+        "type": "object",
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "world_polygon": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "donor_indices": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            ]
+          },
+          "height_range": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "max_donor_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "candidate_shifts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "transport_sets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "shift": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "world_polygon": {
+                    "type": "array",
+                    "minItems": 3,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "donor_indices": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "shift",
+                  "world_polygon"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "minimum_gap_alpha": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.999
+          },
+          "minimum_gap_coverage": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1
+          },
+          "minimum_donor_fraction": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1,
+            "default": 0.5
+          },
+          "max_boundary_structure_jump": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.2
+          },
+          "max_boundary_observed_agreement": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.12
+          },
+          "minimum_observed_exterior_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.1
+          },
+          "max_transport_overlap_alpha": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.02
+          },
+          "minimum_clean_donor_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.95
+          },
+          "minimum_donor_observation_views": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "frame",
+          "world_polygon",
+          "donor_indices",
+          "height_range",
+          "max_donor_scale",
+          "minimum_gap_alpha",
+          "minimum_gap_coverage"
+        ],
+        "additionalProperties": false
+      },
+      "frame": {
+        "type": "string",
+        "description": "Optional current hash-bound measured registered_patch_frame for signed-height/spread diagnostics only."
+      },
+      "summary_rows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "default": 30
+      },
+      "render_overlays": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "additionalProperties": false
+  }
+}

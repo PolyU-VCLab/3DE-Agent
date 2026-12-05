@@ -1,0 +1,94 @@
+{
+  "name": "repair_views",
+  "goal": "End-to-End 3DGS Multi-View Refiner: automatically renders registered views from a 3DGS model, runs the Multi-View Diffusion Refiner to seamlessly inpaint missing regions, patterned-surface seams, and floating-Gaussian artifacts from a clean reference view, and performs fast local 3DGS finetuning that keeps untouched background Gaussians byte-exact.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "description": "Path to current 3DGS model directory for one-call end-to-end 3DGS repair (Render -> Multi-View Refiner -> Local 3DGS Finetune -> refined PLY model)."
+      },
+      "cameras": {
+        "type": "string",
+        "description": "Path to registered cameras.json."
+      },
+      "reference": {
+        "type": "string",
+        "description": "Path to a clean edited reference image (e.g. from edit_image) showing the desired repaired surface at reference_view."
+      },
+      "reference_view": {
+        "type": "string",
+        "description": "Registered camera img_name corresponding to `reference`."
+      },
+      "repair_bounds": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Tight 3D world-space AABB [[xmin,ymin,zmin],[xmax,ymax,zmax]] around ONLY the damaged surface/contact slab or floater region (do NOT pass a full removed-object AABB that encloses intact background/furniture). Used to scope trainable Gaussians and seed hole-filling Gaussians; prefer passing tight per-view `indicators` (e.g., from `segment_image` on the actual shadows/holes/floaters) alongside it."
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Optional list of registered camera img_names to render & refine (defaults to 16 uniformly spread views including reference_view)."
+      },
+      "num_views": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 36,
+        "description": "Number of uniformly sampled views when `views` is omitted (default: 16)."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Legacy 2D mode only (when `model` is omitted): list of rendered image paths."
+      },
+      "indicators": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Recommended: tight per-view indicator PNGs (black=0 repair, white=255 trust) masking ONLY the actual problematic pixels (contact shadows, holes, or floating-Gaussian artifacts — e.g., segmented via `segment_image` on rendered views). Do NOT mask intact background revealed after removing an object; native OPSD automatically applies a 20px boundary dilation around black pixels."
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 256,
+        "description": "Max render edge for end-to-end mode (default: 768)."
+      },
+      "iterations": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 5000,
+        "description": "Local 3DGS warm-start finetuning steps (default: 800, ~25s on GPU)."
+      },
+      "seed_gaussians": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 20000,
+        "description": "New trainable Gaussians seeded inside repair_bounds to fill empty holes (default: 4500)."
+      },
+      "steps": {
+        "type": "integer"
+      },
+      "seed": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "reference",
+      "cameras"
+    ],
+    "additionalProperties": false
+  }
+}

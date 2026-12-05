@@ -1,0 +1,183 @@
+{
+  "name": "refine_gaussian_asset_appearance",
+  "goal": "Refine selected Gaussian appearance using actual covariance tangent evidence or supplied world-space surface samples, training-only visible normal orientation, and one bounded world-space illumination field. Preserve materials by scalar SH transport and preserve geometry, opacity, nonselected records and cameras exactly. Audit native before/after views and return a reviewable candidate or rollback on measured preservation regressions.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "cameras",
+      "asset_index_range",
+      "views",
+      "held_out_views",
+      "light_direction"
+    ],
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "asset_index_range": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "held_out_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "light_direction": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Single observed world-space vector from surface toward light. Reuse contact light_direction when available; no image-plane gradient inference."
+      },
+      "support_normal": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Optional observed object-facing support/up normal; checks light hemisphere, not fabricated radial normal orientation."
+      },
+      "surface_samples": {
+        "type": "string",
+        "description": "Optional NPZ with world-space xyz, normals, and optional confidence. Signed normals must be actual oriented surface evidence, not inferred radial normals."
+      },
+      "surface_normals_signed": {
+        "type": "boolean",
+        "default": false
+      },
+      "surface_max_distance_fraction": {
+        "type": "number",
+        "minimum": 0.0001,
+        "maximum": 0.05,
+        "default": 0.005
+      },
+      "preserve_indices": {
+        "type": "string",
+        "description": "Optional NPY of global row IDs excluded exactly from transport."
+      },
+      "preserve_luminance_below": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Optional DC-luminance cutoff; caller chooses material preservation, no memorized palette."
+      },
+      "ambient": {
+        "type": "number",
+        "minimum": 0.55,
+        "maximum": 1,
+        "default": 0.68
+      },
+      "diffuse": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.45,
+        "default": 0.32
+      },
+      "strength": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1
+      },
+      "broad_highlight": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.08,
+        "default": 0
+      },
+      "gain_bounds": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number",
+          "minimum": 0.65,
+          "maximum": 1.15
+        },
+        "default": [
+          0.72,
+          1.08
+        ]
+      },
+      "smoothing_fraction": {
+        "type": "number",
+        "minimum": 0.01,
+        "maximum": 0.08,
+        "default": 0.03
+      },
+      "minimum_normal_confidence": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 0.9,
+        "default": 0.3
+      },
+      "minimum_visibility_pixels": {
+        "type": "number",
+        "minimum": 1e-05,
+        "maximum": 1,
+        "default": 0.002
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 256,
+        "maximum": 1024,
+        "default": 730
+      },
+      "gaussian_repo": {
+        "type": "string"
+      },
+      "gpu": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "audit_limits": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mean_chromaticity_change": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.1,
+            "default": 0.025
+          },
+          "relative_gain_grain_p95": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.1,
+            "default": 0.025
+          },
+          "dark_to_body_ratio_growth": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1.5,
+            "default": 1.12
+          }
+        }
+      }
+    }
+  }
+}

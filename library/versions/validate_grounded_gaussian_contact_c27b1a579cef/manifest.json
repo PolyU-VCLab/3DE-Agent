@@ -1,0 +1,35 @@
+{
+  "name": "validate_grounded_gaussian_contact",
+  "version": "validate_grounded_gaussian_contact_c27b1a579cef",
+  "parent": null,
+  "description": "Consumes report.json from ground_existing_gaussian_object and its adjacent result/config/provenance artifacts. Verifies source/output model and camera hashes and enforces that reviewed views did not enter mask/support fitting. Uses actual after-render camera-z depths: independently samples a ring just outside the moved footprint for visible remaining support, unprojects object contribution pixels to measure the lower visible object height, and audits optional held-out BEFORE masks against before-membership. Returns contact_status (pass/inconclusive/fail), per-view depth/contact observations, selection IoU and annotated contact crops. Never adjusts geometry from held-out data. No relighting, shadow creation, support reconstruction or semantic guarantee. Missing/occluded contact evidence is inconclusive, not success. Suitable as a mandatory post-grounding review before creating style targets. The harness selects the CPU interpreter; do not provide a Python path.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "grounding_report": {
+        "type": "string"
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "independent_before_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "grounding_report"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "2713d701cc743be18da82a9cf946970475283d8d6507787b4b6b19acb298466a",
+  "source_sha256": "4b3832d3bedefc472ec59faf47ed79b369c1029d281d92fffe43a0886ae29121"
+}

@@ -1,0 +1,126 @@
+{
+  "name": "reconstruct_gaussian",
+  "goal": "Freshly fit a complete registered COLMAP scene without changing cameras; optionally select or roll back to an original-scene source using disjoint held-out RGB and detail diagnostics before localized editing.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "string"
+      },
+      "scene": {
+        "type": "string"
+      },
+      "iterations": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Fresh no-source default 7000; original-scene rehabilitation default 30000. Native densification ends at 15000 by default."
+      },
+      "source_model": {
+        "type": "string"
+      },
+      "source_cameras": {
+        "type": "string"
+      },
+      "train_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "validation_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "audit_train_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "training_resolution": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "Maximum training longest edge; 0 full registered size; no upscaling."
+      },
+      "evaluation_resolution": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "Audit longest edge; 0 largest registered edge. Fixed intrinsics scale aspect-preservingly."
+      },
+      "save_iterations": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "uniqueItems": true
+      },
+      "densify_from_iter": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "densify_until_iter": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "densification_interval": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "densify_grad_threshold": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "opacity_reset_interval": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "position_lr_max_steps": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "lambda_dssim": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "min_validation_psnr_gain_db": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.25
+      },
+      "max_validation_detail_error_ratio": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "default": 1.0
+      },
+      "max_per_view_psnr_drop_db": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.5
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 10800
+      }
+    },
+    "required": [
+      "images",
+      "scene"
+    ],
+    "additionalProperties": false
+  }
+}

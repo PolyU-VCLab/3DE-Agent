@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "3de-agent"
+version = "0.1.0"
+description = "3DE-Agent: Toward Universal Instruction-Driven Agentic 3D Editing (Inference Release)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "pillow",
+  "jsonschema",
+  "requests",
+]
+
+[tool.setuptools.packages.find]
+include = ["rsi*"]
+
+[tool.pytest.ini_options]
+pythonpath = ['.']

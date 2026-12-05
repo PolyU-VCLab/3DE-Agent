@@ -1,0 +1,290 @@
+{
+  "name": "refine_local_gaussian_insertion",
+  "goal": "Diagnose native original-scene optical interference and conservatively clear it with a bounded smooth local displacement of inserted rows only, with pinned rows, exact base/appearance preservation and disjoint held-out rollback gates.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "occlusion_clearance",
+          "diagnose"
+        ],
+        "default": "occlusion_clearance"
+      },
+      "base_model": {
+        "type": "string"
+      },
+      "asset_model": {
+        "type": "string"
+      },
+      "asset_index_range": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "world_transform": {
+        "type": "array"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "train_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "validation_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "direction": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Explicit world displacement direction, normalized by tool. No inferred semantic outward direction."
+      },
+      "max_distance": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Maximum nonnegative world displacement per inserted row."
+      },
+      "movable": {
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "leakage_field"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "description": "Asset-local row indices after optional extraction, or NPY boolean mask/integer indices, or explicit generic leakage_field authorization."
+      },
+      "protected_rows": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "protected_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Fit-view binary masks; rows projecting inside are pinned. Held-out masks cannot drive fitting."
+      },
+      "masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Optional evaluation masks keyed by view, intersected with baseline opaque interiors. Silhouette and preservation checks remain unmasked."
+      },
+      "field_radius": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Compact field support radius in world units; default 0.15 times inserted AABB diagonal."
+      },
+      "field_centers": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "default": 4
+      },
+      "amplitudes": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "minItems": 1,
+        "maxItems": 8,
+        "default": [
+          0.25,
+          0.5,
+          1
+        ]
+      },
+      "leakage_threshold": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.02
+      },
+      "opaque_threshold": {
+        "type": "number",
+        "minimum": 0.9,
+        "exclusiveMaximum": 1,
+        "default": 0.99
+      },
+      "interior_erosion": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8,
+        "default": 1
+      },
+      "min_interior_pixels": {
+        "type": "integer",
+        "minimum": 4,
+        "default": 32
+      },
+      "min_relative_improvement": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.05
+      },
+      "min_absolute_improvement": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.001
+      },
+      "per_view_leakage_tolerance": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.1,
+        "default": 0.002
+      },
+      "max_projected_drift": {
+        "type": "number",
+        "minimum": 0,
+        "default": 3
+      },
+      "min_silhouette_iou": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.97
+      },
+      "max_hole_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.01
+      },
+      "spill_dilation": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 24,
+        "default": 3
+      },
+      "max_spill_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.002
+      },
+      "max_neighbor_strain": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.5
+      },
+      "outside_mae_limit": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.05,
+        "default": 0.002
+      },
+      "outside_max_limit": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.05
+      },
+      "movement_penalty": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.001
+      },
+      "silhouette_penalty": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.05
+      },
+      "strain_penalty": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0.002
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 512
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "black",
+          "white"
+        ],
+        "default": "black"
+      },
+      "gpu": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "gaussian_repo": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "base_model",
+      "asset_model",
+      "cameras",
+      "train_views",
+      "validation_views",
+      "direction",
+      "max_distance",
+      "movable"
+    ],
+    "additionalProperties": false
+  }
+}

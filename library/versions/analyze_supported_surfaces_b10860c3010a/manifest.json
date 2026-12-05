@@ -1,0 +1,131 @@
+{
+  "name": "analyze_supported_surfaces",
+  "version": "analyze_supported_surfaces_b10860c3010a",
+  "parent": null,
+  "description": "Returns reusable NPZ/JSON containing world support samples and tangent frames, covariance/depth confidence, bounded edge distances, coherent obstacle clearance, local occlusion and overhead exposure. Uses registered camera-z depths (supplied or rendered), compact Gaussian covariance anchors, local robust planes and data-discovered broad planar patches. Only isolated one-cell holes enclosed on six sides may be filled; never invents an unobserved global tabletop/floor. Optional world AABB/per-view support masks do not hide nearby obstacles. Up may be explicit or inferred from camera-up and dominant depth normals. Material-independent. Inspect overlays and held-out coating renders; sparse/unseen supports are intentionally not extrapolated. The harness selects the CPU interpreter; do not provide a Python path.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2
+      },
+      "frames": {
+        "type": "object",
+        "description": "Optional registered view to camera-z .npy depth, RGB image, and support-selection mask. Obstacles are collected outside masks.",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "string"
+            },
+            "rgb": {
+              "type": "string"
+            },
+            "mask": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "depth"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "world_up": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "bounds": {
+        "type": "array",
+        "description": "Optional world AABB [[min xyz],[max xyz]] applied to support, not obstacles."
+      },
+      "spacing_fraction": {
+        "type": "number",
+        "minimum": 0.0005,
+        "maximum": 0.03,
+        "default": 0.008
+      },
+      "spacing": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Absolute sample spacing; overrides spacing_fraction of median registered camera radius."
+      },
+      "max_slope_degrees": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 70,
+        "default": 40
+      },
+      "max_depth_scale": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 20,
+        "default": 2.5
+      },
+      "min_views": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 1
+      },
+      "min_confidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.22
+      },
+      "compactness_relative": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 12,
+        "default": 4
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 600
+      },
+      "pixel_stride": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8,
+        "default": 2
+      },
+      "max_samples": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 500000,
+        "default": 200000
+      },
+      "seed": {
+        "type": "integer",
+        "default": 17
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "views"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "eeafec2cbe4d83ee7f7de47b6385baba892520325f4af1abfbdbf943b0ab1aee",
+  "source_sha256": "22ff2981ee90e369f11a85367ed875670d23b5571899ab95e3edc2f08d39388f"
+}

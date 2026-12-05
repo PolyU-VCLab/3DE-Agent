@@ -1,0 +1,232 @@
+{
+  "name": "support_pinned_resize_gaussians",
+  "goal": "Enlarge explicitly reviewed native Gaussian rows in place using a C2 covariance-clearance growth field while preserving contact splats, outside records, opacity and cameras byte-exact, without surrogate fitting or new geometry.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "cameras",
+      "reviewed_selection",
+      "support_evidence",
+      "evidence_views",
+      "plane",
+      "world_up",
+      "anchor",
+      "scale",
+      "bands",
+      "support_sigma",
+      "bounds",
+      "preview_views",
+      "audit_views"
+    ],
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "reviewed_selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "source_sha256",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "support_evidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "evidence_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "plane": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "normal",
+          "offset"
+        ],
+        "properties": {
+          "normal": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "offset": {
+            "type": "number"
+          }
+        }
+      },
+      "world_up": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "anchor": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "scale": {
+        "type": "number",
+        "exclusiveMinimum": 1
+      },
+      "bands": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contact_height",
+          "pin_height",
+          "transition_end_height"
+        ],
+        "properties": {
+          "contact_height": {
+            "type": "number"
+          },
+          "pin_height": {
+            "type": "number"
+          },
+          "transition_end_height": {
+            "type": "number"
+          }
+        }
+      },
+      "support_sigma": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 4
+      },
+      "bounds": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stretch_bounds",
+          "min_determinant",
+          "max_displacement",
+          "max_linearization_error"
+        ],
+        "properties": {
+          "stretch_bounds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "min_determinant": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "max_displacement": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_linearization_error": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "transport_relative_tolerance": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.001,
+            "default": 1e-05
+          }
+        }
+      },
+      "preview_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audit_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "contact_regions": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 600
+      },
+      "crop_padding_pixels": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 128,
+        "default": 16
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 3600,
+        "default": 1200
+      }
+    }
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "name": "bend_gaussians_direct",
+  "goal": "Directly bend hash-bound reviewed Gaussian rows with analytic continuum transport, finite-covariance error bounds, optional moment-preserving subdivision, and source-native render fidelity gates while preserving pinned rows, outside rows and cameras.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "cameras",
+      "reviewed_selection",
+      "review_views",
+      "audit_views",
+      "regions",
+      "bend",
+      "budgets",
+      "identity_gates"
+    ],
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "reviewed_selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "source_sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        }
+      },
+      "review_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audit_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "regions": {
+        "type": "object",
+        "description": "Each requested view needs detail_box and attachment_box [left,top,right,bottom] at requested render resolution. Optional protected_mask gates edited pixel changes.",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "detail_box",
+            "attachment_box"
+          ],
+          "properties": {
+            "detail_box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "attachment_box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "protected_mask": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "bend": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "anchor",
+          "direction",
+          "bend_direction",
+          "curvature",
+          "pinned_length"
+        ],
+        "properties": {
+          "anchor": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "direction": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "bend_direction": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "curvature": {
+            "type": "number"
+          },
+          "pinned_length": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "budgets": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "support_sigma",
+          "max_world_error",
+          "max_relative_error",
+          "min_determinant",
+          "stretch_bounds",
+          "max_displacement",
+          "max_selected_kernels",
+          "max_added_rows",
+          "max_children_per_row",
+          "max_split_rounds"
+        ],
+        "properties": {
+          "support_sigma": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "max_world_error": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_relative_error": {
+            "type": "number",
+            "minimum": 0
+          },
+          "min_determinant": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "stretch_bounds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "max_displacement": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_selected_kernels": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000000
+          },
+          "max_added_rows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "max_children_per_row": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256
+          },
+          "max_split_rounds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          }
+        }
+      },
+      "identity_gates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "full_rgb_mae",
+          "region_rgb_mae",
+          "detail_mae",
+          "pixel_max",
+          "protected_max"
+        ],
+        "properties": {
+          "full_rgb_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "region_rgb_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "detail_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "pixel_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "protected_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "allow_subdivision": {
+        "type": "boolean",
+        "default": false
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1600,
+        "default": 800
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 1800,
+        "default": 600
+      }
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "name": "locate_gaussian_object",
+  "goal": "Identify source-bound 3D Gaussian object rows from registered multiview masks or short text prompt, without editing the source scene.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "selection_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2
+      },
+      "held_out_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "positive_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      },
+      "exclusion_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      },
+      "fill_holes": {
+        "type": "boolean",
+        "default": false
+      },
+      "closing_pixels": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 0
+      },
+      "mask_tolerance_pixels": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 8,
+        "default": 1
+      },
+      "reference_renders": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "rgb": {
+              "type": "string"
+            },
+            "depth": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rgb",
+            "depth"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "bounds": {
+        "type": "array",
+        "description": "Reviewed world AABB [[min],[max]]."
+      },
+      "reviewed_selection": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "source_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "min_views": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 2
+      },
+      "min_positive_fraction": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 1,
+        "default": 0.5
+      },
+      "max_negative_fraction": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 1,
+        "default": 0.6
+      },
+      "max_contradictions": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "depth_tolerance_fraction": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.2,
+        "default": 0.02
+      },
+      "sigma_extent": {
+        "type": "number",
+        "minimum": 2,
+        "maximum": 4,
+        "default": 3
+      },
+      "quadrature_steps": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 15,
+        "default": 9
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 731
+      },
+      "object_prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Short noun phrase; segment missing selection-view masks."
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "selection_views",
+      "held_out_views"
+    ],
+    "anyOf": [
+      {
+        "required": [
+          "positive_masks"
+        ]
+      },
+      {
+        "required": [
+          "object_prompt"
+        ]
+      }
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "generate_object",
+  "goal": "Generate a 3D asset from an object image, preserving visible shape and appearance as well as possible.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "image": {
+        "type": "string"
+      },
+      "seed": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "image"
+    ],
+    "additionalProperties": false
+  }
+}

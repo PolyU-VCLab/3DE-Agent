@@ -1,0 +1,25 @@
+{
+  "name": "generate_object",
+  "version": "generate_object_1999b5733365",
+  "parent": null,
+  "description": "Native TRELLIS.2 image-to-3D; requires a nonempty RGBA object cutout with transparent background (no automatic background remover). Returns raw mesh NPZ (vertices/faces/RGB/PBR). This is an intermediate asset, not a trained Gaussian. No automatic object segmentation, placement, or appearance fitting.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "image": {
+        "type": "string"
+      },
+      "seed": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "image"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "f19f1b58352cf229a5441c14dd7b2edc65a0ff467cf3ffe24a78bdca62830892",
+  "source_sha256": "f5e1bd757c60da3345fe7b8699a7a66fb36c9427ea05e04c0f942efc6f63b464"
+}

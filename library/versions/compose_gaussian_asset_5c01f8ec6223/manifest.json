@@ -1,0 +1,112 @@
+{
+  "name": "compose_gaussian_asset",
+  "version": "compose_gaussian_asset_5c01f8ec6223",
+  "parent": null,
+  "description": "Reusable CPU extraction/placement companion. asset_model is a native binary scalar-vertex Gaussian PLY or model directory. Optional base_model appends transformed asset rows without rewriting target payload records; omitted means standalone placed asset. Requires explicit 4x4 positive-uniform-scale proper similarity (or identity). Handles xyz, scale logs, wxyz quaternions, optional normals, and real SH degree 0..3 with per-degree numerical rotation and independent direction-invariance verification. Channel-safe SH promotion supports lower-degree assets in higher-degree targets; higher-degree assets are rejected, never truncated. Optional source SHA and row range are validated. Optional grounding translates only along the object-side normal of an explicitly supplied observed plane, using a reviewed asset foot point or an explicitly selected quantile of finite-sigma support; never infers a table or shadow. Ground shift may be bounded. Reports contact gap/penetration quantiles, source/target mappings, SH residuals, untouched attributes, exact original target payload and camera hash checks. Does not synthesize geometry, shadows, or repair extracted shells. For observed_support use dot(normal, x) + offset = 0, with normal pointing toward the object side; offset = -dot(normal, a point on the plane).",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "asset_model": {
+        "type": "string"
+      },
+      "base_model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "world_transform": {
+        "type": "array",
+        "description": "4x4 matrix or flat 16 values: proper rotation, translation, positive uniform scale; identity if omitted."
+      },
+      "asset_index_range": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "asset_sha256": {
+        "type": "string"
+      },
+      "observed_support": {
+        "type": "object",
+        "properties": {
+          "normal": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "World-space plane normal pointing toward the object side. Plane convention is dot(normal, x) + offset = 0."
+          },
+          "offset": {
+            "type": "number",
+            "description": "Signed world-plane coefficient d in dot(normal, x) + d = 0; for a point p on the plane use d = -dot(normal, p)."
+          },
+          "clearance": {
+            "type": "number",
+            "default": 0
+          },
+          "ground": {
+            "type": "boolean",
+            "default": false
+          },
+          "asset_anchor": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Reviewed foot point in input asset coordinates; transformed then aligned to plane."
+          },
+          "contact_quantile": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.2,
+            "description": "Required when grounding without anchor. Quantile of center height minus sigma_extent times normal standard deviation; never silently choose a contact estimate."
+          },
+          "sigma_extent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 3
+          },
+          "max_ground_shift": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "normal",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 731
+      }
+    },
+    "required": [
+      "asset_model",
+      "cameras"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "9e9ccd894e419176af03f3439b2dbc59dbf4fa97b30956c75d91ef6f182203bb",
+  "source_sha256": "ee0b1b127fc7cb7c60d1a959d4092d00a5358e2c5bae54f6aac7a79173897a91"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "segment_image",
+  "goal": "Return image-region instance masks matching a requested object or region, preserving input pixel coordinates.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "image": {
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "box": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "threshold": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "image",
+      "prompt"
+    ],
+    "additionalProperties": false
+  }
+}

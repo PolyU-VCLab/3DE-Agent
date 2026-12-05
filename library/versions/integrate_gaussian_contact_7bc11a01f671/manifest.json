@@ -1,0 +1,245 @@
+{
+  "name": "integrate_gaussian_contact",
+  "version": "integrate_gaussian_contact_7bc11a01f671",
+  "parent": null,
+  "description": "Use on a pristine composition before support darkening. Robust bounded plane fitting and low finite ellipsoid footprints preserve disconnected support components. A narrow contact field and bounded broad occlusion from eight actual geometry height layers are integrated over support covariances by 27- or 125-point Gauss-Hermite quadrature. Larger observed support layers are admitted conservatively with no sparse-intersection amplification. Optional light_direction points from support toward light in original world coordinates; otherwise use isotropic ambient occlusion. Attenuates support SH only, with correct DC offset, retaining exact geometry, opacity, asset rows, noncontact rows, cameras and row count. Audits supplied disjoint views using full-scene color overrides: exact support/changed-row/asset alpha contribution, visible foot-boundary and support-ring darkening, large-layer contribution, clipping-correct reconstruction of rendered RGB reduction and projected spill. Occluded or weak rings are explicitly inconclusive or weak, never perceptual success. Finite gaps are flagged relative to narrow contact width. Uses the configured native Gaussian environment and inherited GPU. No generated targets, learned relighting, placement changes or scene-specific constants. The harness selects the configured native Gaussian interpreter.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "base_model": {
+        "type": "string"
+      },
+      "asset_index_range": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "observed_support": {
+        "type": "object",
+        "properties": {
+          "normal": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "offset": {
+            "type": "number"
+          },
+          "evidence_bounds": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "row_indices": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "fit_plane": {
+            "type": "boolean",
+            "default": true
+          },
+          "max_plane_distance_fraction": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1,
+            "default": 0.4
+          },
+          "max_fit_shift_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5,
+            "default": 0.25
+          },
+          "max_fit_angle_degrees": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 10
+          },
+          "max_anchor_residual_fraction": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5,
+            "default": 0.3
+          },
+          "max_contact_gap_fraction": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5,
+            "default": 0.35
+          }
+        },
+        "required": [
+          "normal",
+          "offset",
+          "evidence_bounds"
+        ],
+        "additionalProperties": false
+      },
+      "contact": {
+        "type": "object",
+        "properties": {
+          "core_strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.85,
+            "default": 0.72
+          },
+          "soft_strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.35,
+            "default": 0.16
+          },
+          "core_width_fraction": {
+            "type": "number",
+            "minimum": 0.015,
+            "maximum": 0.2,
+            "default": 0.065
+          },
+          "soft_width_fraction": {
+            "type": "number",
+            "minimum": 0.04,
+            "maximum": 0.5,
+            "default": 0.18
+          },
+          "footprint_height_fraction": {
+            "type": "number",
+            "minimum": 0.03,
+            "maximum": 0.4,
+            "default": 0.16
+          },
+          "sigma_extent": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 3
+          },
+          "max_support_scale_fraction": {
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 0.8,
+            "default": 0.6
+          },
+          "grid_resolution": {
+            "type": "integer",
+            "minimum": 96,
+            "maximum": 512,
+            "default": 320
+          },
+          "broad_strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.45,
+            "default": 0.24
+          },
+          "broad_width_fraction": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 0.7,
+            "default": 0.32
+          },
+          "max_footprint_distance_fraction": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 2,
+            "default": 1
+          },
+          "support_layer_width_fraction": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.4,
+            "default": 0.18
+          },
+          "covariance_order": {
+            "type": "integer",
+            "enum": [
+              3,
+              5
+            ],
+            "default": 3
+          },
+          "light_direction": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "World vector from support toward light; omitted means isotropic ambient occlusion."
+          },
+          "light_angular_spread_degrees": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 45,
+            "default": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "validation_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 256,
+        "maximum": 1024,
+        "default": 700
+      },
+      "gaussian_repo": {
+        "type": "string"
+      },
+      "gpu": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "model",
+      "base_model",
+      "asset_index_range",
+      "cameras",
+      "observed_support",
+      "views",
+      "validation_views"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "9884733247563358259a90b4a06e3cd78accaa7d553ce02ce60b6620ca9cac6e",
+  "source_sha256": "7017a631038ef5bd25f0958427052a3918d6497c2ebe497377319a6a13f390bc"
+}

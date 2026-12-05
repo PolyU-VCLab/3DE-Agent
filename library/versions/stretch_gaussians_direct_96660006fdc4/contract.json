@@ -1,0 +1,257 @@
+{
+  "name": "stretch_gaussians_direct",
+  "goal": "Lengthen hash-bound reviewed native Gaussian rows along a caller-supplied axis with integrated smooth pinned strain, analytic covariance transport, complete finite-support error bounds and native full/isolated visual audits.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "cameras",
+      "reviewed_selection",
+      "evidence_views",
+      "review_views",
+      "audit_views",
+      "regions",
+      "stretch",
+      "bounds"
+    ],
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "reviewed_selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "source_sha256",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "evidence_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "review_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audit_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "regions": {
+        "type": "object",
+        "description": "Each rendered view requires reviewed normalized detail and attachment boxes [left,top,right,bottom].",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "detail_box",
+            "attachment_box"
+          ],
+          "properties": {
+            "detail_box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "attachment_box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      },
+      "stretch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "anchor",
+          "axis",
+          "pin_interval"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "strain"
+            ],
+            "not": {
+              "required": [
+                "length_control"
+              ]
+            }
+          },
+          {
+            "required": [
+              "length_control"
+            ],
+            "not": {
+              "required": [
+                "strain"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "anchor": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "axis": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "pin_interval": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "strain": {
+            "type": "number",
+            "minimum": 0
+          },
+          "length_control": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "coordinate",
+              "extension"
+            ],
+            "properties": {
+              "coordinate": {
+                "type": "number"
+              },
+              "extension": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      "bounds": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "support_sigma",
+          "stretch_bounds",
+          "max_field_displacement",
+          "max_native_displacement",
+          "max_linearization_error",
+          "max_pin_intrusion_increase",
+          "seam_radius",
+          "max_seam_center_jump"
+        ],
+        "properties": {
+          "support_sigma": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "stretch_bounds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "max_field_displacement": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_native_displacement": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_linearization_error": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_pin_intrusion_increase": {
+            "type": "number",
+            "minimum": 0
+          },
+          "seam_radius": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_seam_center_jump": {
+            "type": "number",
+            "minimum": 0
+          },
+          "transport_relative_tolerance": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.001,
+            "default": 1e-05
+          }
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 600
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 1800,
+        "default": 600
+      }
+    }
+  }
+}

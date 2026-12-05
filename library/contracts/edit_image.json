@@ -1,0 +1,26 @@
+{
+  "name": "edit_image",
+  "goal": "Produce an edited target image satisfying a textual instruction and optional reference images while preserving target framing and dimensions.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "target_index": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "images",
+      "prompt"
+    ],
+    "additionalProperties": false
+  }
+}

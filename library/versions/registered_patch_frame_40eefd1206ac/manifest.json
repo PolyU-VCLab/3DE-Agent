@@ -1,0 +1,130 @@
+{
+  "name": "registered_patch_frame",
+  "version": "registered_patch_frame_40eefd1206ac",
+  "parent": null,
+  "description": "Preparation only; no Gaussian editing. Supply runtime compact-anchor masks/indices, scale and plane tolerances and orientation hint. Optional registered camera-z depth rejects hidden anchors. Fits robust RANSAC+SVD; rejects weak consensus, grazing/behind-camera rays and nonplanar footprints. Maps source indices through exact validated retained provenance, never by assumed row offsets. Returns frame JSON, bounded lifted footprint points and current anchor indices for observed-geometry patch transport. Plane convention is dot(normal,world_point)=offset, normalized together. No category geometry or unbounded slab repair authorization.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "anchor_indices": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "source_model": {
+        "type": "string"
+      },
+      "retained_provenance": {
+        "type": "string"
+      },
+      "anchor_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "anchor_depths": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "minimum_views": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 2
+      },
+      "depth_tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "max_anchor_scale": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "plane_tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "normal_hint": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "minimum_consensus": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 1,
+        "default": 0.65
+      },
+      "footprints": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "view": {
+              "type": "string"
+            },
+            "mask": {
+              "type": "string"
+            },
+            "pixels": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "image_size": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "view"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "max_anchor_scale",
+      "plane_tolerance",
+      "normal_hint"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "8e3656c6bbe1825a016e7db564c254a441b689caf9b394bf701878a744d134b9",
+  "source_sha256": "38fbd81dab0b3bdfa868ddef1ab2ceac95090bb11c4068bb8c8deeb0bc8bc16d"
+}

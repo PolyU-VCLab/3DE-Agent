@@ -1,0 +1,36 @@
+{
+  "name": "render_gaussian",
+  "version": "render_gaussian_a3910605f852",
+  "parent": null,
+  "description": "Native 3D Gaussian RGB/depth renderer. model is a Gaussian model directory, cameras its cameras.json, views registered filenames. resolution is maximum edge (default native max edge). Keeps aspect ratio and camera coordinates. Returns RGB/depth and camera metadata.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "views"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "8fa5de3f2d0108bb74a884471d655408ecc3dc2a65fe731b216f893501aed16c",
+  "source_sha256": "1669d032b287a77299853e7745364ccadb96fcc4b7dd12c9415540a62bf2f3f8"
+}

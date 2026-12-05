@@ -1,0 +1,285 @@
+{
+  "name": "preservation_aware_gaussian_removal",
+  "goal": "Select and subtract Gaussian rows with runtime remove/protected evidence and unchanged multiview covariance/graph completion; optionally use every registered sample view for selection and explicitly publish the candidate when minimum_removal_coverage=0 while retaining preservation and coverage diagnostics.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "selection_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2
+      },
+      "held_out_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": [],
+        "description": "Disjoint views reserved for diagnostics; [] allows all samples to contribute selection, without independent held-out certification."
+      },
+      "remove_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      },
+      "protected_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      },
+      "remove_prompt": {
+        "type": "string"
+      },
+      "protected_prompt": {
+        "type": "string"
+      },
+      "reference_renders": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "rgb": {
+              "type": "string"
+            },
+            "depth": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rgb",
+            "depth"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "select",
+          "remove"
+        ],
+        "default": "remove"
+      },
+      "reviewed_candidates": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "source_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "protected_rows": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "source_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "bounds": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 600
+      },
+      "mask_tolerance_pixels": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 6,
+        "default": 1
+      },
+      "depth_tolerance_fraction": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.1,
+        "default": 0.025
+      },
+      "depth_tolerance_world": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0
+      },
+      "near_plane": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "default": 0.01
+      },
+      "quadrature_steps": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 13,
+        "default": 7
+      },
+      "sigma_extent": {
+        "type": "number",
+        "minimum": 2,
+        "maximum": 3.5,
+        "default": 3
+      },
+      "minimum_seed_views": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 2,
+        "description": "One-view seeds permitted; use reviewed full-extent bounds and inspect collateral selection."
+      },
+      "seed_positive_fraction": {
+        "type": "number",
+        "minimum": 0.4,
+        "maximum": 0.95,
+        "default": 0.55
+      },
+      "protected_veto_fraction": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.4,
+        "default": 0.15
+      },
+      "graph_neighbors": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 24,
+        "default": 12
+      },
+      "graph_radius": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "graph_color_sigma": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 1,
+        "default": 0.15
+      },
+      "graph_iterations": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 24
+      },
+      "completion_hops": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8,
+        "default": 3
+      },
+      "completion_probability": {
+        "type": "number",
+        "minimum": 0.6,
+        "maximum": 0.99,
+        "default": 0.8
+      },
+      "max_candidates": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 3000000,
+        "default": 1800000
+      },
+      "minimum_removal_coverage": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.7,
+        "description": "Required source-visible mean removed contribution per exclusive mask. EXACT 0 explicitly bypasses candidate acceptance gates and always publishes candidate_model, while reporting preservation/coverage metrics."
+      },
+      "max_protected_mae": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.1,
+        "default": 0.002
+      },
+      "max_protected_changed_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.2,
+        "default": 0.01
+      },
+      "max_outside_mae": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.1,
+        "default": 0.001
+      },
+      "max_outside_changed_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.2,
+        "default": 0.01
+      },
+      "selection": {
+        "type": "string",
+        "description": "Hash-bound locate_gaussian_object selection.npz; contributes candidates without truncating task-specific boundary evidence."
+      },
+      "use_localized_selection": {
+        "type": "boolean",
+        "description": "Use the supplied reviewed localization selection as removal rows, excluding protected evidence; unchanged output gates still apply. Inspect diagnostics for over- and under-removal."
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "selection_views"
+    ],
+    "additionalProperties": false
+  }
+}

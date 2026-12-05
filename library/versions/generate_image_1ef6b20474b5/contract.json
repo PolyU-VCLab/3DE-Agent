@@ -1,0 +1,16 @@
+{
+  "name": "generate_image",
+  "goal": "Generate a raster image satisfying a textual description.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  }
+}

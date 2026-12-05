@@ -1,0 +1,386 @@
+{
+  "name": "split_and_subtract_gaussians",
+  "version": "split_and_subtract_gaussians_16ac5990c286",
+  "parent": null,
+  "description": "Category-agnostic low-level extension to preservation-aware removal and source-conditioned resplat repair. Requires reviewed repair rows, runtime per-instance measured bounds and positive/allowed/protected masks, disjoint fit/audit cameras and explicit budgets. Full unpruned actual-covariance mixtures use integrated-normal regular cells with caller-bounded center spacing and support sigma; moment correction analytically preserves mixture mean and covariance. Cap overflow/unseen rows remain byte-exact originals, reported explicitly. Fits only split-child SH/opacity against original native isolated/full-scene RGB, alpha and detail; centers/scales/rotations are frozen, no generated clean targets or invented surfaces. Native source identity must pass every fit/audit camera before removal. Training-only finite-covariance quadrature votes and native protected/outside contribution vetoes authorize children; optional hidden completion requires bounded count/radius and same-instance confirmed neighbors. Output subtraction is audited for exterior/protected RGB-alpha maxima, alpha loss and reviewed-mass coverage, with automatic rollback and no zero-coverage gate bypass. Untouched source records/camera bytes are exact. Reports mapping, mask hashes, per-instance veto counts and residual native attribution of every remaining row; attribution never authorizes more deletion. accepted means explicit numeric gates, not semantic absence or task completion. Opaque coarse kernels and perspective depth ordering can still fail identity. No unseen backing reconstruction or semantic/category-specific geometry. Uses the configured native CUDA renderer; no scipy is required. The harness selects the configured native Gaussian interpreter.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "cameras",
+      "gaussian_repo",
+      "reviewed_selection",
+      "fit_views",
+      "audit_views",
+      "instances",
+      "conditioning",
+      "selection",
+      "identity_gates",
+      "subtraction_gates"
+    ],
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "gaussian_repo": {
+        "type": "string"
+      },
+      "reviewed_selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "source_sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source_sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        }
+      },
+      "fit_views": {
+        "type": "array",
+        "minItems": 2,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audit_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "instances": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bounds",
+            "positive_masks",
+            "allowed_masks",
+            "protected_masks"
+          ],
+          "properties": {
+            "bounds": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "positive_masks": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "allowed_masks": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "protected_masks": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "conditioning": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "max_child_scale",
+          "spacing_fraction",
+          "support_sigma",
+          "max_children_per_row",
+          "max_total_children",
+          "max_repair_rows",
+          "minimum_native_mass"
+        ],
+        "properties": {
+          "max_child_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "spacing_fraction": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 2
+          },
+          "support_sigma": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 5
+          },
+          "max_children_per_row": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2197
+          },
+          "max_total_children": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500000
+          },
+          "max_repair_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50000
+          },
+          "minimum_native_mass": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minimum_views",
+          "positive_fraction",
+          "allowed_fraction",
+          "max_protected_fraction",
+          "bounds_fraction",
+          "minimum_native_mass",
+          "max_native_protected_mass",
+          "max_native_outside_mass",
+          "max_native_outside_fraction"
+        ],
+        "properties": {
+          "minimum_views": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "positive_fraction": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          },
+          "allowed_fraction": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          },
+          "max_protected_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.1
+          },
+          "bounds_fraction": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          },
+          "minimum_native_mass": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_native_protected_mass": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_native_outside_mass": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_native_outside_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "geometry_quadrature_order": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 7,
+            "default": 5
+          },
+          "max_hidden_children": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "hidden_completion_radius": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "identity_gates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rgb_mae",
+          "rgb_max",
+          "alpha_mae",
+          "alpha_max",
+          "detail_mae",
+          "boundary_mae",
+          "outside_max",
+          "protected_max",
+          "support_alpha"
+        ],
+        "properties": {
+          "rgb_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "rgb_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "alpha_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "alpha_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "detail_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "boundary_mae": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "outside_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "protected_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "support_alpha": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          }
+        }
+      },
+      "subtraction_gates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "outside_max",
+          "protected_max",
+          "minimum_reviewed_mass_fraction",
+          "max_allowed_alpha_loss"
+        ],
+        "properties": {
+          "outside_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "protected_max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minimum_reviewed_mass_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "max_allowed_alpha_loss": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "steps": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3000,
+        "default": 300
+      },
+      "learning_rates": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.1,
+            "default": 0.02
+          },
+          "dc": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.1,
+            "default": 0.002
+          },
+          "sh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.01,
+            "default": 0.0001
+          }
+        }
+      },
+      "prior_weight": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10,
+        "default": 0.001
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 512
+      },
+      "gpu": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 7200,
+        "default": 1800
+      }
+    }
+  },
+  "contract_sha256": "4f53fabf2f54f7b67d4a560d89cafcdde3ca3f735d81a09a5da13304c73cf020",
+  "source_sha256": "d94f92aeab5bdec33179d2f9fb077025e7030037cdbe03902ac66c7045ceb053"
+}

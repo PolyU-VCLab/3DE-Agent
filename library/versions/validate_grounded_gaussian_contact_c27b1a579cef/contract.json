@@ -1,0 +1,29 @@
+{
+  "name": "validate_grounded_gaussian_contact",
+  "goal": "Independently audit a grounding output in disjoint held-out rendered views using observed camera-z depths, occlusion-aware membership and optional independently segmented source silhouettes.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "grounding_report": {
+        "type": "string"
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "independent_before_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "grounding_report"
+    ],
+    "additionalProperties": false
+  }
+}

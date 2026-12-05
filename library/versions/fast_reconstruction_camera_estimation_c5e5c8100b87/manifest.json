@@ -1,0 +1,25 @@
+{
+  "name": "fast_reconstruction_camera_estimation",
+  "version": "fast_reconstruction_camera_estimation_c5e5c8100b87",
+  "parent": null,
+  "description": "Native Depth Anything 3 prediction from input images. Returns an NPZ containing available depth, confidence, camera extrinsics and intrinsics. Predicted coordinates are NOT automatically aligned to the original COLMAP scene; does not produce a trained Gaussian.",
+  "hypothesis": "Initial thin primitive",
+  "evidence": [],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "images"
+    ],
+    "additionalProperties": false
+  },
+  "contract_sha256": "c9eb12465840147779524a044bbad12721ae6ee07a20f9c08b10d6c10ea16e97",
+  "source_sha256": "d1dae8096fdf2901c00d07370c9dd52ee27f408a5ef0549ef60ac1f1bb19b850"
+}

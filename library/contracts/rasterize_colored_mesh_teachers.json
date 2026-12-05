@@ -1,0 +1,96 @@
+{
+  "name": "rasterize_colored_mesh_teachers",
+  "goal": "Rasterize actual colored mesh RGB, silhouette and depth teachers plus a mesh-constrained Gaussian initialization for render-space distillation.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "mesh": {
+        "type": "string"
+      },
+      "samples": {
+        "type": "integer",
+        "minimum": 2000,
+        "maximum": 1000000,
+        "default": 180000
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 64,
+        "maximum": 1024,
+        "default": 256
+      },
+      "train_views": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 80,
+        "default": 24
+      },
+      "validation_views": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 24,
+        "default": 6
+      },
+      "supersampling": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "default": 2
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "up_axis": {
+        "type": "string",
+        "enum": [
+          "x",
+          "y",
+          "z"
+        ],
+        "default": "z"
+      },
+      "ambient": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.75
+      },
+      "diffuse": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.25
+      },
+      "light_direction": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "initial_tangent_scale": {
+        "type": "number",
+        "minimum": 0.3,
+        "maximum": 2,
+        "default": 0.8
+      },
+      "thickness_ratio": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.5,
+        "default": 0.15
+      },
+      "gpu": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "mesh"
+    ],
+    "additionalProperties": false
+  }
+}

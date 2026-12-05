@@ -1,0 +1,106 @@
+{
+  "name": "compose_gaussian_asset",
+  "goal": "Place or compose a native Gaussian asset with a validated proper similarity, rotate covariance quaternions and directional SH, preserve target rows and camera bytes, and optionally ground to an explicit observed support plane.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "asset_model": {
+        "type": "string"
+      },
+      "base_model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "world_transform": {
+        "type": "array",
+        "description": "4x4 matrix or flat 16 values: proper rotation, translation, positive uniform scale; identity if omitted."
+      },
+      "asset_index_range": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "asset_sha256": {
+        "type": "string"
+      },
+      "observed_support": {
+        "type": "object",
+        "properties": {
+          "normal": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "World-space plane normal pointing toward the object side. Plane convention is dot(normal, x) + offset = 0."
+          },
+          "offset": {
+            "type": "number",
+            "description": "Signed world-plane coefficient d in dot(normal, x) + d = 0; for a point p on the plane use d = -dot(normal, p)."
+          },
+          "clearance": {
+            "type": "number",
+            "default": 0
+          },
+          "ground": {
+            "type": "boolean",
+            "default": false
+          },
+          "asset_anchor": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Reviewed foot point in input asset coordinates; transformed then aligned to plane."
+          },
+          "contact_quantile": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.2,
+            "description": "Required when grounding without anchor. Quantile of center height minus sigma_extent times normal standard deviation; never silently choose a contact estimate."
+          },
+          "sigma_extent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 3
+          },
+          "max_ground_shift": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "normal",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 731
+      }
+    },
+    "required": [
+      "asset_model",
+      "cameras"
+    ],
+    "additionalProperties": false
+  }
+}

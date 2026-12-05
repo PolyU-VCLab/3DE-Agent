@@ -1,0 +1,1190 @@
+{
+  "name": "fit_gaussian_appearance_confident",
+  "goal": "Transport appearance through either registered paired teachers or an explicit material-affine full-SH map. Resolve material/protected/outside scope with native composited row contributions, pin ambiguous/unobserved rows, preserve all nonappearance bytes, and return reusable source-bound scope and native boundary diagnostics.",
+  "schema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "paired_transport",
+              "material_affine"
+            ],
+            "default": "paired_transport"
+          },
+          "model": {
+            "type": "string"
+          },
+          "cameras": {
+            "type": "string"
+          },
+          "gaussian_repo": {
+            "type": "string"
+          },
+          "cuda_device": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "target_reference": {
+            "type": "object",
+            "properties": {
+              "model_sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "cameras_sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "model_sha256",
+              "cameras_sha256"
+            ],
+            "additionalProperties": false
+          },
+          "targets": {
+            "type": "object",
+            "minProperties": 2,
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "target_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "object_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "material_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "protected_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "validation_targets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "train_views": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "held_out_views": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "preview_views": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "appearance_indices": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            ]
+          },
+          "source_colors": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "color_metric": {
+            "type": "string",
+            "enum": [
+              "rgb",
+              "chromaticity"
+            ],
+            "default": "chromaticity"
+          },
+          "color_tolerance": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 2,
+            "default": 0.18
+          },
+          "min_source_intensity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0
+          },
+          "affine": {
+            "type": "object",
+            "properties": {
+              "matrix": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "offset": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "matrix",
+              "offset"
+            ],
+            "additionalProperties": false
+          },
+          "palette_pair": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              },
+              "target": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            },
+            "required": [
+              "source",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "max_affine_gain": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 16,
+            "default": 4
+          },
+          "max_affine_offset": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "default": 1
+          },
+          "outside_row_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.01
+          },
+          "scope": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 1200,
+            "default": 512
+          },
+          "lattice_resolution": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 16,
+            "default": 9
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000,
+            "default": 500
+          },
+          "learning_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.1,
+            "default": 0.025
+          },
+          "pair_resolution": {
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 256,
+            "default": 160
+          },
+          "samples_per_view": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 65536,
+            "default": 8000
+          },
+          "pool_kernel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15,
+            "default": 5
+          },
+          "robust_epsilon": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.2,
+            "default": 0.035
+          },
+          "identity_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 0.01
+          },
+          "smoothness_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 0.03
+          },
+          "unchanged_anchor_weight": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 3
+          },
+          "change_noise_floor": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.2,
+            "default": 0.025
+          },
+          "minimum_color_support": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "default": 4
+          },
+          "consistency_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "default": 0.18
+          },
+          "max_rgb_residual": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "default": 0.45
+          },
+          "luminance_retention": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.5
+          },
+          "strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 1
+          },
+          "hdr_lookup_falloff": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 10,
+            "default": 0.3
+          },
+          "edit_row_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.6
+          },
+          "protected_row_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.01
+          },
+          "observation_mass_pixels": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "default": 0.15
+          },
+          "diagnose_all_cameras": {
+            "type": "boolean",
+            "default": true
+          },
+          "diagnostic_resolution": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 512,
+            "default": 128
+          },
+          "background": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "default": 7
+          }
+        },
+        "required": [
+          "model",
+          "cameras",
+          "gaussian_repo",
+          "target_reference",
+          "held_out_views"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "material_affine"
+                }
+              },
+              "required": [
+                "mode"
+              ]
+            },
+            "then": {
+              "required": [
+                "train_views",
+                "object_masks"
+              ],
+              "oneOf": [
+                {
+                  "required": [
+                    "affine"
+                  ]
+                },
+                {
+                  "required": [
+                    "palette_pair"
+                  ]
+                }
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "material_masks"
+                  ]
+                },
+                {
+                  "required": [
+                    "source_colors"
+                  ]
+                }
+              ]
+            },
+            "else": {
+              "required": [
+                "targets"
+              ]
+            }
+          }
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "cameras": {
+            "type": "string"
+          },
+          "gaussian_repo": {
+            "type": "string"
+          },
+          "cuda_device": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "target_reference": {
+            "type": "object",
+            "properties": {
+              "model_sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "cameras_sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "model_sha256",
+              "cameras_sha256"
+            ],
+            "additionalProperties": false
+          },
+          "prepared_transport": {
+            "type": "string",
+            "description": "Optional report.json from a prior confident material_affine call on this exact source/cameras. Only common worker helpers are reused."
+          },
+          "train_views": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "held_out_views": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "preview_views": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "object_masks": {
+            "type": "object",
+            "minProperties": 2,
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "material_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "protected_masks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "source_colors": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "appearance_indices": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            ]
+          },
+          "affine": {
+            "type": "object",
+            "properties": {
+              "matrix": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "offset": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "matrix",
+              "offset"
+            ],
+            "additionalProperties": false
+          },
+          "color_metric": {
+            "type": "string",
+            "enum": [
+              "rgb",
+              "chromaticity"
+            ],
+            "default": "chromaticity"
+          },
+          "color_tolerance": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 2,
+            "default": 0.24
+          },
+          "evidence_transition": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 2,
+            "default": 0.12
+          },
+          "min_source_intensity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.02
+          },
+          "resolution": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 1200,
+            "default": 512
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000,
+            "default": 160
+          },
+          "learning_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.2,
+            "default": 0.05
+          },
+          "checkpoint_interval": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 32
+          },
+          "identity_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 0.001
+          },
+          "unchanged_anchor_weight": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 3
+          },
+          "protected_anchor_weight": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "observation_mass_pixels": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "default": 0.02
+          },
+          "minimum_material_mass": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "default": 0.002
+          },
+          "minimum_material_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.01
+          },
+          "strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 1
+          },
+          "max_affine_gain": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 16,
+            "default": 4
+          },
+          "max_affine_offset": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "default": 1
+          },
+          "max_outside_mean_change": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.002
+          },
+          "max_protected_mean_change": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.002
+          },
+          "background": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "default": 7
+          },
+          "mode": {
+            "type": "string",
+            "const": "material_affine_residual"
+          }
+        },
+        "required": [
+          "model",
+          "cameras",
+          "gaussian_repo",
+          "target_reference",
+          "train_views",
+          "held_out_views",
+          "object_masks",
+          "affine",
+          "mode"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "source_colors"
+            ]
+          },
+          {
+            "required": [
+              "material_masks"
+            ]
+          }
+        ],
+        "additionalProperties": false
+      }
+    ],
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "paired_transport",
+          "material_affine",
+          "material_affine_residual"
+        ]
+      },
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "gaussian_repo": {
+        "type": "string"
+      },
+      "cuda_device": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "target_reference": {
+        "type": "object",
+        "properties": {
+          "model_sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "cameras_sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "model_sha256",
+          "cameras_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "targets": {
+        "type": "object",
+        "minProperties": 2,
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "target_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "object_masks": {
+        "type": "object"
+      },
+      "material_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "protected_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "validation_targets": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "train_views": {
+        "type": "array",
+        "minItems": 2,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "held_out_views": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "preview_views": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "appearance_indices": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ]
+      },
+      "source_colors": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "color_metric": {
+        "type": "string",
+        "enum": [
+          "rgb",
+          "chromaticity"
+        ],
+        "default": "chromaticity"
+      },
+      "color_tolerance": {
+        "type": "number"
+      },
+      "min_source_intensity": {
+        "type": "number"
+      },
+      "affine": {
+        "type": "object",
+        "properties": {
+          "matrix": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "offset": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "matrix",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "palette_pair": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "target": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "max_affine_gain": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 16,
+        "default": 4
+      },
+      "max_affine_offset": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 1
+      },
+      "outside_row_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.01
+      },
+      "scope": {
+        "type": "string"
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1200,
+        "default": 512
+      },
+      "lattice_resolution": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 16,
+        "default": 9
+      },
+      "steps": {
+        "type": "integer"
+      },
+      "learning_rate": {
+        "type": "number"
+      },
+      "pair_resolution": {
+        "type": "integer",
+        "minimum": 32,
+        "maximum": 256,
+        "default": 160
+      },
+      "samples_per_view": {
+        "type": "integer",
+        "minimum": 256,
+        "maximum": 65536,
+        "default": 8000
+      },
+      "pool_kernel": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15,
+        "default": 5
+      },
+      "robust_epsilon": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 0.2,
+        "default": 0.035
+      },
+      "identity_weight": {
+        "type": "number"
+      },
+      "smoothness_weight": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10,
+        "default": 0.03
+      },
+      "unchanged_anchor_weight": {
+        "type": "number"
+      },
+      "change_noise_floor": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.2,
+        "default": 0.025
+      },
+      "minimum_color_support": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 100,
+        "default": 4
+      },
+      "consistency_scale": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1,
+        "default": 0.18
+      },
+      "max_rgb_residual": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1,
+        "default": 0.45
+      },
+      "luminance_retention": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5
+      },
+      "strength": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1
+      },
+      "hdr_lookup_falloff": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 10,
+        "default": 0.3
+      },
+      "edit_row_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.6
+      },
+      "protected_row_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.01
+      },
+      "observation_mass_pixels": {
+        "type": "number"
+      },
+      "diagnose_all_cameras": {
+        "type": "boolean",
+        "default": true
+      },
+      "diagnostic_resolution": {
+        "type": "integer",
+        "minimum": 64,
+        "maximum": 512,
+        "default": 128
+      },
+      "background": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "default": [
+          0,
+          0,
+          0
+        ]
+      },
+      "seed": {
+        "type": "integer",
+        "default": 7
+      },
+      "prepared_transport": {
+        "type": "string",
+        "description": "Optional report.json from a prior confident material_affine call on this exact source/cameras. Only common worker helpers are reused."
+      },
+      "evidence_transition": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 2,
+        "default": 0.12
+      },
+      "checkpoint_interval": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "default": 32
+      },
+      "protected_anchor_weight": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 10
+      },
+      "minimum_material_mass": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 100,
+        "default": 0.002
+      },
+      "minimum_material_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.01
+      },
+      "max_outside_mean_change": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.002
+      },
+      "max_protected_mean_change": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.002
+      }
+    },
+    "additionalProperties": false
+  }
+}

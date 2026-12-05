@@ -1,0 +1,196 @@
+{
+  "name": "recolor_gaussian_object",
+  "goal": "Recolor masked existing Gaussian objects using separate base reflectance, smooth illumination and bounded spatial/directional detail while protecting observed support and exactly preserving nonappearance properties and unselected records.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "cameras": {
+        "type": "string"
+      },
+      "train_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2
+      },
+      "validation_views": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "localize",
+          "transfer",
+          "edit"
+        ],
+        "description": "Defaults to transfer when a selection is supplied, otherwise edit."
+      },
+      "selection": {
+        "type": "string",
+        "description": "Source-hash-bound selection.npz from this tool."
+      },
+      "masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Object masks keyed by view. Held-out masks are diagnostic only."
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "support_masks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "support_prompt": {
+        "type": "string"
+      },
+      "instance_index": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "reference_renders": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "rgb": {
+              "type": "string"
+            },
+            "depth": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rgb",
+            "depth"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Optional actual renders of this source model; native depth is camera-z. Omit to render automatically."
+      },
+      "target_rgb": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "brightness": {
+        "type": "number",
+        "minimum": 0.015,
+        "maximum": 0.9,
+        "description": "Target base luminance; defaults to max(0.13, target RGB luminance)."
+      },
+      "illumination_retention": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0.9
+      },
+      "detail_retention": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.4
+      },
+      "directional_retention": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.45
+      },
+      "detail_bound": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 1,
+        "default": 0.35
+      },
+      "directional_bound": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 1,
+        "default": 0.25
+      },
+      "max_luminance": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 1.5,
+        "description": "Sampled output channel ceiling; default max(0.4, brightness*1.8)."
+      },
+      "illumination_grid": {
+        "type": "integer",
+        "minimum": 6,
+        "maximum": 40,
+        "default": 18
+      },
+      "mask_tolerance": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 2
+      },
+      "min_views": {
+        "type": "integer",
+        "minimum": 2,
+        "default": 2
+      },
+      "max_contradictions": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 1
+      },
+      "depth_tolerance_fraction": {
+        "type": "number",
+        "minimum": 0.005,
+        "maximum": 0.25,
+        "default": 0.04
+      },
+      "support_clearance_fraction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.05,
+        "default": 0.003
+      },
+      "support_plane_tolerance_fraction": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.05,
+        "default": 0.005
+      },
+      "compact_scale_fraction": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.05,
+        "default": 0.009
+      },
+      "resolution": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 1024,
+        "default": 729
+      }
+    },
+    "required": [
+      "model",
+      "cameras",
+      "train_views",
+      "validation_views"
+    ],
+    "additionalProperties": false
+  }
+}
